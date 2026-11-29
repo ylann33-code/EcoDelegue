@@ -1,9 +1,11 @@
-import { app, connectFirebase, ref, get } from "../js/firebase.js";
+import { app, ref, get } from "../js/firebase.js";
+import { getDatabase } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 import { getAuth, signInWithCustomToken, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js";
 
 const $ = id => document.getElementById(id);
 const auth = getAuth(app);
+const database = getDatabase(app);
 const functions = getFunctions(app, "europe-west1");
 const call = name => httpsCallable(functions, name);
 let db = null, documents = [], projects = [], editingId = null, editingPage = null, featuredProjectId = "", blocks = [];
@@ -24,7 +26,7 @@ function status(id,message,error=false){const el=$(id);el.textContent=message;el
 function showWorkspace(){ $("login-card").hidden=true;$("workspace").hidden=false; }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function loadData(){
- db=await connectFirebase();
+ db=database;
  const [docSnap,projectSnap]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects"))]);
  if(!docSnap.exists()||!projectSnap.exists()){
    const [docFallback,projectFallback]=await Promise.all([fetch("../documents/documents.json").then(r=>r.json()),fetch("../data/projects.json").then(r=>r.json())]);
