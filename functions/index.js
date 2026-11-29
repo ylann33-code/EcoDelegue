@@ -100,10 +100,17 @@ exports.initializeAdminCatalog = onCall({ region: "europe-west1" }, async (reque
   if (!docsSnap.exists() && Array.isArray(request.data.documents)) {
     await docsRef.set(validateDocs(request.data.documents));
   }
-  if (!projectsSnap.exists() && Array.isArray(request.data.projects)) {
-    await projectsRef.set(validateProjects(request.data.projects));
+  const projectPayload = request.data.projects;
+  if (!projectsSnap.exists() && projectPayload && Array.isArray(projectPayload.projects)) {
+    await projectsRef.set({
+      featuredProjectId: cleanText(String(projectPayload.featuredProjectId || ""), 80, "featuredProjectId"),
+      projects: validateProjects(projectPayload.projects)
+    });
   }
-  return { documentsInitialized: docsSnap.exists() || Array.isArray(request.data.documents), projectsInitialized: projectsSnap.exists() || Array.isArray(request.data.projects) };
+  return {
+    documentsInitialized: docsSnap.exists() || Array.isArray(request.data.documents),
+    projectsInitialized: projectsSnap.exists() || !!(projectPayload && Array.isArray(projectPayload.projects))
+  };
 });
 
 exports.saveAdminDocuments = onCall({ region: "europe-west1" }, async (request) => {
