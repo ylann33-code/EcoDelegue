@@ -28,10 +28,12 @@ async function loadData(){
  const [docSnap,projectSnap]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects"))]);
  if(!docSnap.exists()||!projectSnap.exists()){
    const [docFallback,projectFallback]=await Promise.all([fetch("../documents/documents.json").then(r=>r.json()),fetch("../data/projects.json").then(r=>r.json())]);
-   await call("initializeAdminCatalog")({documents:docFallback,projects:projectFallback.projects||[]});
+   await call("initializeAdminCatalog")({documents:docFallback,projects:projectFallback});
  }
  const [d,p]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects"))]);
- documents=d.val()||[];const projectData=p.val()||{};projects=projectData.projects||[];renderDocuments();renderProjects();
+ documents=d.val()||[];const projectData=p.val()||{};
+ projects=Array.isArray(projectData)?projectData:(projectData.projects||[]);
+ renderDocuments();renderProjects();
 }
 $("login-form").addEventListener("submit",async e=>{
  e.preventDefault();const button=$("login-submit");button.disabled=true;status("login-status","Vérification sécurisée…");
