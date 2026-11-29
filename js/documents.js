@@ -1,5 +1,6 @@
 
 import {icon} from "./ui.js";
+import {connectFirebase,ref,get} from "./firebase.js";
 const list=document.getElementById("document-list"),search=document.getElementById("document-search");
 const viewer=document.getElementById("pdf-viewer"),frame=document.getElementById("pdf-frame");
 let docs=[];
@@ -16,8 +17,21 @@ function render(){
  }).join("");
 }
 async function init(){
- try{const r=await fetch("documents/documents.json");if(!r.ok)throw Error("Le fichier documents/documents.json est introuvable.");docs=await r.json();if(!Array.isArray(docs))throw Error("Le catalogue des documents est invalide.");render()}
- catch(e){list.innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+ try{
+  const db=await connectFirebase();
+  const snapshot=await get(ref(db,"siteContent/documents"));
+  if(snapshot.exists()) docs=snapshot.val();
+  else {
+   const r=await fetch("documents/documents.json");
+   if(!r.ok)throw Error("Le fichier documents/documents.json est introuvable.");
+   docs=await r.json();
+  }
+  if(!Array.isArray(docs))throw Error("Le catalogue des documents est invalide.");
+  render();
+ }catch(e){
+  try{const r=await fetch("documents/documents.json");if(!r.ok)throw e;docs=await r.json();render()}
+  catch(f){list.innerHTML=`<div class="empty">${esc(f.message)}</div>`}
+ }
 }
 search.addEventListener("input",render);
 list.addEventListener("click",e=>{
