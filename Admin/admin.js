@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 const auth = getAuth(app);
 const functions = getFunctions(app, "europe-west1");
 const call = name => httpsCallable(functions, name);
-let db = null, documents = [], projects = [], editingId = null, blocks = [];
+let db = null, documents = [], projects = [], editingId = null, editingPage = null, featuredProjectId = "", blocks = [];
 const icons = ["gift","leaf","calendar","sprout","recycle","globe","water","sun","wind","tree","flower","bike","school","heart","hands","book","bottle","trash","food","community","seed"];
 const templates = [
  ["counter","Compteur et historique","Un compteur collectif avec total, ajouts et historique."],
@@ -33,6 +33,7 @@ async function loadData(){
  const [d,p]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects"))]);
  documents=d.val()||[];const projectData=p.val()||{};
  projects=Array.isArray(projectData)?projectData:(projectData.projects||[]);
+ featuredProjectId=projectData.featuredProjectId||projects[0]?.id||"";
  renderDocuments();renderProjects();
 }
 $("login-form").addEventListener("submit",async e=>{
@@ -82,7 +83,7 @@ function setProjectForm(p={}){
  $("project-template").value=p.template||"todo";$("project-progress-source").value=p.progressSource||"";blocks=Array.isArray(p.blocks)?p.blocks:[];renderBlocks();updateTemplateHelp();
 }
 function openProject(id=null){
- editingId=id;const p=projects.find(x=>x.id===id)||{};setProjectForm(p);$("project-editor").hidden=false;$("project-editor-title").textContent=id?"Modifier le projet":"Créer un projet";$("delete-project").hidden=!id;$("project-status-message").textContent="";$("project-editor").scrollIntoView({behavior:"smooth",block:"start"});
+ editingId=id;const p=projects.find(x=>x.id===id)||{};editingPage=p.page||null;setProjectForm(p);$("project-editor").hidden=false;$("project-editor-title").textContent=id?"Modifier le projet":"Créer un projet";$("delete-project").hidden=!id;$("project-status-message").textContent="";$("project-editor").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("add-project").addEventListener("click",()=>openProject());$("close-project-editor").addEventListener("click",()=>$("project-editor").hidden=true);
 $("project-template").addEventListener("change",updateTemplateHelp);
@@ -103,9 +104,9 @@ function renderBlocks(){
 }
 $("project-form").addEventListener("submit",async e=>{
  e.preventDefault();const title=$("project-title").value.trim();const id=editingId||title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
- const p={id,title,shortDescription:$("project-short").value.trim(),description:$("project-description").value.trim(),icon:$("project-icon").value,visibleFrom:$("project-visible").value,status:$("project-status").value.trim(),dates:$("project-dates").value.trim(),page:"projet.html",template:$("project-template").value,progressSource:$("project-progress-source").value.trim(),banner:{enabled:$("project-banner-enabled").checked,title:$("banner-title").value,subtitle:$("banner-subtitle").value,dates:$("banner-dates").value,motion:$("banner-motion").checked,emojis:$("banner-emojis").value.trim().split(/\s+/).filter(Boolean)},blocks};
+ const p={id,title,shortDescription:$("project-short").value.trim(),description:$("project-description").value.trim(),icon:$("project-icon").value,visibleFrom:$("project-visible").value,status:$("project-status").value.trim(),dates:$("project-dates").value.trim(),page:editingPage||"projet.html",template:$("project-template").value,progressSource:$("project-progress-source").value.trim(),banner:{enabled:$("project-banner-enabled").checked,title:$("banner-title").value,subtitle:$("banner-subtitle").value,dates:$("banner-dates").value,motion:$("banner-motion").checked,emojis:$("banner-emojis").value.trim().split(/\s+/).filter(Boolean)},blocks};
  if(!editingId&&projects.some(x=>x.id===id)){status("project-status-message","Un projet utilise déjà cet identifiant.",true);return}
  const index=projects.findIndex(x=>x.id===id);if(index>=0)projects[index]=p;else projects.push(p);
- try{await call("saveAdminProjects")({projects,featuredProjectId:projects[0]?.id||""});renderProjects();$("project-editor").hidden=true;status("project-status-message","Projet enregistré dans Firebase.")}catch(err){status("project-status-message",err.message,true)}
+ try{await call("saveAdminProjects")({projects,featuredProjectId});renderProjects();$("project-editor").hidden=true;status("project-status-message","Projet enregistré dans Firebase.")}catch(err){status("project-status-message",err.message,true)}
 });
-$("delete-project").addEventListener("click",async()=>{if(!editingId||!confirm("Supprimer définitivement ce projet ?"))return;projects=projects.filter(p=>p.id!==editingId);try{await call("saveAdminProjects")({projects,featuredProjectId:projects[0]?.id||""});renderProjects();$("project-editor").hidden=true}catch(e){status("project-status-message",e.message,true)}});
+$("delete-project").addEventListener("click",async()=>{if(!editingId||!confirm("Supprimer définitivement ce projet ?"))return;projects=projects.filter(p=>p.id!==editingId);if(featuredProjectId===editingId)featuredProjectId=projects[0]?.id||"";try{await call("saveAdminProjects")({projects,featuredProjectId});renderProjects();$("project-editor").hidden=true}catch(e){status("project-status-message",e.message,true)}});
