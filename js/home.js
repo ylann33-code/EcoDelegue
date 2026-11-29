@@ -49,7 +49,7 @@ function renderProjects(projects) {
   container.replaceChildren(...validProjects.map(project => {
     const link = document.createElement("a");
     link.className = "project-item project-link";
-    link.href = project.page;
+    link.href = project.page === "projet.html" ? "projet.html?id=" + encodeURIComponent(project.id) : project.page;
     link.setAttribute("aria-label", "Ouvrir le projet " + project.title);
     const thumb = document.createElement("span");
     thumb.className = "project-thumb";
