@@ -1,4 +1,4 @@
-import { connectFirebase, ref, onValue } from "./firebase.js";
+import { connectFirebase, ref, onValue, get } from "./firebase.js";
 
 const $ = id => document.getElementById(id);
 
@@ -78,9 +78,19 @@ function renderProjects(projects) {
 async function loadProjects() {
   const container = $("project-list");
   try {
-    const response = await fetch("data/projects.json");
-    if (!response.ok) throw new Error("Catalogue des projets indisponible");
-    const config = await response.json();
+    let config;
+    try {
+      const db = await connectFirebase();
+      const snapshot = await get(ref(db, "siteContent/projects"));
+      if (snapshot.exists()) config = snapshot.val();
+    } catch (firebaseError) {
+      console.warn("Catalogue Firebase indisponible, utilisation du catalogue local :", firebaseError);
+    }
+    if (!config) {
+      const response = await fetch("data/projects.json");
+      if (!response.ok) throw new Error("Catalogue des projets indisponible");
+      config = await response.json();
+    }
     if (!config || !Array.isArray(config.projects)) throw new Error("Format du catalogue invalide");
     const today = localDateKey();
     const visibleProjects = config.projects.filter(project => !project.visibleFrom || project.visibleFrom <= today);
@@ -235,9 +245,19 @@ async function loadLatestDocument() {
   const container = $("home-documents");
   if (!container) return;
   try {
-    const response = await fetch("documents/documents.json");
-    if (!response.ok) throw new Error("Catalogue de documents indisponible");
-    const docs = await response.json();
+    let docs;
+    try {
+      const db = await connectFirebase();
+      const snapshot = await get(ref(db, "siteContent/documents"));
+      if (snapshot.exists()) docs = snapshot.val();
+    } catch (firebaseError) {
+      console.warn("Catalogue de documents Firebase indisponible, utilisation du catalogue local :", firebaseError);
+    }
+    if (!docs) {
+      const response = await fetch("documents/documents.json");
+      if (!response.ok) throw new Error("Catalogue de documents indisponible");
+      docs = await response.json();
+    }
     if (!Array.isArray(docs) || docs.length === 0) {
       container.innerHTML = '<p class="empty">Aucun document pour le moment.</p>';
       return;
