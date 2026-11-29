@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#073f2d">
+  <title>Administration | Éco-délégués</title>
+  <link rel="icon" href="../icone/logo-college.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="../index.html"><img src="../icone/logo-ecodelegues.png" alt=""><span><strong>Éco-délégués</strong><small>Administration privée</small></span></a><span class="secure-label">ESPACE ADMINISTRATEUR</span></header>
+  <main class="wrap">
+    <section class="login-card" id="login-card">
+      <div class="brand-mark">✦</div><p class="eyebrow">ACCÈS SÉCURISÉ</p><h1>Administration</h1>
+      <p class="muted">Entre le mot de passe administrateur pour continuer.</p>
+      <form id="login-form"><label for="admin-password">Mot de passe administrateur</label><input id="admin-password" type="password" autocomplete="current-password" required autofocus><button class="primary" type="submit" id="login-submit">Se connecter</button></form>
+      <p id="login-status" class="status" role="status"></p>
+      <a class="back-link" href="../index.html">← Retour au site principal</a>
+    </section>
+    <section id="workspace" hidden>
+      <div class="welcome"><div><p class="eyebrow">TABLEAU DE BORD</p><h1>Centre d’administration</h1><p class="muted">Gère les annonces, les documents et les projets du site.</p></div><button class="quiet" id="logout" type="button">Déconnexion</button></div>
+      <nav class="tabs" aria-label="Sections d'administration">
+        <button class="tab active" data-tab="announcements">Annonces</button><button class="tab" data-tab="documents">Documents</button><button class="tab" data-tab="projects">Projets</button>
+      </nav>
+      <section class="panel" id="panel-announcements">
+        <div class="panel-heading"><div><p class="eyebrow">COMMUNICATION</p><h2>Publier une annonce</h2><p class="muted">Aucun code de publication supplémentaire n’est nécessaire.</p></div></div>
+        <form id="announcement-form" class="form-grid"><label>Titre<input id="announcement-title" maxlength="100" required></label><label>Auteur<input id="announcement-author" maxlength="60" required></label><label class="wide">Message<textarea id="announcement-text" maxlength="5000" rows="6" required></textarea></label><button class="primary" type="submit">Publier l’annonce</button></form><p id="announcement-status" class="status" role="status"></p>
+      </section>
+      <section class="panel" id="panel-documents" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">BIBLIOTHÈQUE</p><h2>Documents du site</h2><p class="muted">Les fichiers restent hébergés dans GitHub. Ici, tu modifies leurs informations.</p></div><button class="primary" id="add-document" type="button">＋ Ajouter</button></div>
+        <div id="documents-list" class="items-list"></div><p id="documents-status" class="status" role="status"></p>
+      </section>
+      <section class="panel" id="panel-projects" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">CONTENU DU SITE</p><h2>Gestion des projets</h2><p class="muted">Modifie les projets existants ou prépare-en un nouveau.</p></div><button class="primary" id="add-project" type="button">＋ Nouveau projet</button></div>
+        <div id="projects-list" class="items-list"></div>
+        <div id="project-editor" class="editor" hidden>
+          <div class="editor-heading"><div><p class="eyebrow">ÉDITEUR DE PROJET</p><h3 id="project-editor-title">Nouveau projet</h3></div><button class="quiet" id="close-project-editor" type="button">Fermer</button></div>
+          <form id="project-form" class="form-grid">
+            <label>Titre du projet<input id="project-title" maxlength="120" required></label>
+            <label>Petite description (carte)<input id="project-short" maxlength="180" required></label>
+            <label class="wide">Description complète<textarea id="project-description" maxlength="1000" rows="3"></textarea></label>
+            <label>Icône SVG<select id="project-icon"></select></label>
+            <label>Date d’apparition<input id="project-visible" type="date"></label>
+            <label>Texte de statut<input id="project-status" maxlength="60" placeholder="ACTION EN COURS"></label>
+            <label>Texte des dates<input id="project-dates" maxlength="100"></label>
+            <label class="check"><input id="project-banner-enabled" type="checkbox" checked> Activer la bannière du projet</label>
+            <div class="wide banner-fields"><h4>Personnalisation de la bannière</h4><label>Titre de la bannière<input id="banner-title" maxlength="120"></label><label>Description de la bannière<input id="banner-subtitle" maxlength="220"></label><label>Texte secondaire / dates<input id="banner-dates" maxlength="120"></label><label class="check"><input id="banner-motion" type="checkbox"> Faire défiler des emojis dans la bannière</label><label>Emojis (séparés par des espaces)<input id="banner-emojis" value="🎁 🎄 ✨ ⭐"></label></div>
+            <label class="wide">Modèle de page<select id="project-template"></select></label>
+            <div class="wide template-help" id="template-help"></div>
+            <div class="wide"><h4>Blocs de contenu (glisser-déposer pour réorganiser)</h4><div class="block-tools" id="block-tools"></div><div id="content-blocks" class="content-blocks"></div></div>
+            <label>Identifiant Firebase du projet<input id="project-progress-source" placeholder="Ex. monProjet"></label>
+            <div class="wide form-actions"><button class="primary" type="submit">Enregistrer le projet</button><button class="danger" id="delete-project" type="button" hidden>Supprimer ce projet</button></div>
+          </form><p id="project-status-message" class="status" role="status"></p>
+        </div>
+      </section>
+      <footer>Éco-délégués · Collège Olympe de Gouges · Administration</footer>
+    </section>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body></html>
