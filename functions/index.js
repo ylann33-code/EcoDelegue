@@ -7,6 +7,8 @@ const crypto = require("node:crypto");
 initializeApp({ databaseURL: "https://eco-delegue-default-rtdb.europe-west1.firebasedatabase.app" });
 const db = getDatabase();
 
+const CALLABLE_OPTIONS = { region: "europe-west1", cors: ["https://ylann33-code.github.io"] };
+
 function safeEqual(a, b) {
   const left = Buffer.from(String(a));
   const right = Buffer.from(String(b));
@@ -59,7 +61,7 @@ function validateProjects(projects) {
   });
 }
 
-exports.verifyAdminPassword = onCall({ region: "europe-west1", maxInstances: 3 }, async (request) => {
+exports.verifyAdminPassword = onCall({ ...CALLABLE_OPTIONS, maxInstances: 3 }, async (request) => {
   const password = request.data && request.data.password;
   if (typeof password !== "string" || password.length < 1 || password.length > 128) {
     throw new HttpsError("invalid-argument", "Mot de passe invalide.");
@@ -92,7 +94,7 @@ exports.verifyAdminPassword = onCall({ region: "europe-west1", maxInstances: 3 }
   return { token };
 });
 
-exports.initializeAdminCatalog = onCall({ region: "europe-west1" }, async (request) => {
+exports.initializeAdminCatalog = onCall(CALLABLE_OPTIONS, async (request) => {
   requireAdmin(request);
   const docsRef = db.ref("siteContent/documents");
   const projectsRef = db.ref("siteContent/projects");
@@ -113,14 +115,14 @@ exports.initializeAdminCatalog = onCall({ region: "europe-west1" }, async (reque
   };
 });
 
-exports.saveAdminDocuments = onCall({ region: "europe-west1" }, async (request) => {
+exports.saveAdminDocuments = onCall(CALLABLE_OPTIONS, async (request) => {
   requireAdmin(request);
   const documents = validateDocs(request.data.documents);
   await db.ref("siteContent/documents").set(documents);
   return { count: documents.length };
 });
 
-exports.saveAdminProjects = onCall({ region: "europe-west1" }, async (request) => {
+exports.saveAdminProjects = onCall(CALLABLE_OPTIONS, async (request) => {
   requireAdmin(request);
   const projects = validateProjects(request.data.projects);
   const featuredProjectId = cleanText(String(request.data.featuredProjectId || ""), 80, "featuredProjectId");
@@ -128,7 +130,7 @@ exports.saveAdminProjects = onCall({ region: "europe-west1" }, async (request) =
   return { count: projects.length };
 });
 
-exports.publishAdminAnnouncement = onCall({ region: "europe-west1" }, async (request) => {
+exports.publishAdminAnnouncement = onCall(CALLABLE_OPTIONS, async (request) => {
   requireAdmin(request);
   const title = cleanText(request.data.title, 100, "title");
   const author = cleanText(request.data.author, 60, "author");
