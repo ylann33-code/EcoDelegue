@@ -52,8 +52,11 @@ form.addEventListener("submit", async event => {
   try {
     const db = await connectFirebase();
     const passwordSnapshot = await get(ref(db, "motDePasse"));
-    const savedPassword = passwordSnapshot.val();
-    if (typeof savedPassword !== "string" || !savedPassword) {
+    const rawPassword = passwordSnapshot.val();
+    const savedPassword = typeof rawPassword === "string"
+      ? rawPassword.trim()
+      : Number.isSafeInteger(rawPassword) ? String(rawPassword) : "";
+    if (!/^\d{8}$/.test(savedPassword)) {
       throw new Error("PASSWORD_NOT_CONFIGURED");
     }
     if (password !== savedPassword) {
