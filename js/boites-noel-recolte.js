@@ -111,8 +111,11 @@ async function saveNewTotal(newTotal, code) {
     throw new Error('La date limite de modification est dépassée. Le compteur est en consultation uniquement.');
   }
   const passwordSnapshot = await get(ref(db, "motDePasse"));
-  const savedPassword = passwordSnapshot.val();
-  if (typeof savedPassword !== "string" || !/^\d{8}$/.test(savedPassword)) {
+  const rawPassword = passwordSnapshot.val();
+  const savedPassword = typeof rawPassword === "string"
+    ? rawPassword.trim()
+    : Number.isSafeInteger(rawPassword) ? String(rawPassword) : "";
+  if (!/^\d{8}$/.test(savedPassword)) {
     throw new Error("Le code de publication à 8 chiffres n’est pas correctement configuré dans Firebase.");
   }
   if (code !== savedPassword.slice(0, 3)) {
