@@ -115,14 +115,14 @@ exports.initializeAdminCatalog = onCall(CALLABLE_OPTIONS, async (request) => {
   };
 });
 
-exports.saveAdminDocuments = onCall({ region: "europe-west1" }, async (request) => {
+exports.saveAdminDocuments = onCall(CALLABLE_OPTIONS, async (request) => {
   requireAdmin(request);
   const documents = validateDocs(request.data.documents);
   await db.ref("siteContent/documents").set(documents);
   return { count: documents.length };
 });
 
-exports.saveAdminProjects = onCall({ region: "europe-west1" }, async (request) => {
+exports.saveAdminProjects = onCall(CALLABLE_OPTIONS, async (request) => {
   requireAdmin(request);
   const projects = validateProjects(request.data.projects);
   const featuredProjectId = cleanText(String(request.data.featuredProjectId || ""), 80, "featuredProjectId");
@@ -130,7 +130,7 @@ exports.saveAdminProjects = onCall({ region: "europe-west1" }, async (request) =
   return { count: projects.length };
 });
 
-exports.publishAdminAnnouncement = onCall({ region: "europe-west1" }, async (request) => {
+exports.publishAdminAnnouncement = onCall(CALLABLE_OPTIONS, async (request) => {
   requireAdmin(request);
   const title = cleanText(request.data.title, 100, "title");
   const author = cleanText(request.data.author, 60, "author");
