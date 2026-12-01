@@ -118,11 +118,11 @@ function renderPreview(){
  const enabled=$("project-banner-enabled").checked;$("preview-banner").hidden=!enabled;
  $("preview-banner").innerHTML=enabled?'<small>'+escapeHtml($("project-status").value||"PROJET ÉCO-DÉLÉGUÉS")+'</small><h1>'+escapeHtml($("banner-title").value||$("project-title").value||"Titre du projet")+'</h1><p>'+escapeHtml($("banner-subtitle").value||$("project-description").value||"")+'</p><small>'+escapeHtml($("banner-dates").value||$("project-dates").value||"")+'</small>'+($("banner-motion").checked?'<span class="preview-emojis">'+escapeHtml($("banner-emojis").value)+'</span>':""):"";
  $("preview-blocks").innerHTML=blocks.map((b,i)=>{
- const sel=i===selected?" selected":"",a='class="preview-block'+sel+'" data-block-index="'+i+'" draggable="true"';
+ const sel=i===selected?" selected":"",a='class="preview-block'+(b.type==="notice"?" notice-block":"")+sel+'" data-block-index="'+i+'" draggable="true"';
  if(b.type==="divider")return "<div "+a+"><hr></div>";
  if(b.type==="heading")return "<article "+a+"><h2>"+escapeHtml(b.title||"Titre de section")+"</h2><p>"+escapeHtml(b.text||"")+"</p></article>";
  if(b.type==="text")return "<article "+a+"><p>"+escapeHtml(b.text||"").replace(/\n/g,"<br>")+"</p></article>";
- if(b.type==="notice")return "<article "+a+" class='preview-block notice-block"+sel+"'><strong>ⓘ "+escapeHtml(b.title||"Information")+"</strong><p>"+escapeHtml(b.text||"")+"</p></article>";
+ if(b.type==="notice")return "<article "+a+"><strong>ⓘ "+escapeHtml(b.title||"Information")+"</strong><p>"+escapeHtml(b.text||"")+"</p></article>";
  if(b.type==="image")return "<article "+a+"><img class='preview-image' src='"+escapeHtml(b.src||"")+"' alt='"+escapeHtml(b.alt||"")+"' onerror='this.style.display=\"none\"'><small>"+escapeHtml(b.src||"Adresse de l’image à renseigner")+"</small></article>";
  if(b.type==="gallery")return "<article "+a+"><h3>Galerie</h3>"+(b.images||[]).map(src=>"<p>▧ "+escapeHtml(src)+"</p>").join("")+"</article>";
  if(b.type==="button")return "<article "+a+" style='text-align:center'><span class='preview-button'>"+escapeHtml(b.label||"En savoir plus")+" ↗</span></article>";
