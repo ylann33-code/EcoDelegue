@@ -108,7 +108,7 @@ function openProject(id){
  editingId=id||null;const p=projects.find(x=>x.id===id)||{};editingPage="projet.html";
  $("project-title").value=p.title||"";$("project-short").value=p.shortDescription||"";$("project-description").value=p.description||"";$("project-icon").value=p.icon||"gift";$("project-visible").value=p.visibleFrom||"";$("project-status").value=p.status||"";$("project-dates").value=p.dates||"";$("project-progress-source").value=p.progressSource||"";
  $("project-banner-enabled").checked=p.banner?.enabled!==false;$("banner-title").value=p.banner?.title||p.title||"";$("banner-subtitle").value=p.banner?.subtitle||p.description||"";$("banner-dates").value=p.banner?.dates||p.dates||"";$("banner-motion").checked=!!p.banner?.motion;$("banner-emojis").value=(p.banner?.emojis||["🎁","🎄","✨","⭐"]).join(" ");
- $("project-template").value=p.template||"free";blocks=legacyBlocks(p);selected=blocks.length?0:-1;
+ $("project-template").value=p.template||"free";$("banner-settings").hidden=!$("project-banner-enabled").checked;blocks=legacyBlocks(p);selected=blocks.length?0:-1;
  $("project-editor").hidden=false;$("project-editor-title").textContent=id?"Modifier : "+(p.title||"Projet"):"Créer un projet";$("delete-project").hidden=!id;$("project-status-message").textContent="";$("builder-save-status").textContent="";renderBuilder();$("project-editor").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("add-project").addEventListener("click",()=>openProject(null));
