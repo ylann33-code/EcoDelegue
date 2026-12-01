@@ -4,6 +4,10 @@ const id=new URLSearchParams(location.search).get("id");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function renderBlock(b){
  const title=b.title?'<h2>'+esc(b.title)+'</h2>':"";
+ if(b.type==="title")b={...b,type:"heading",title:b.value||b.title};
+ if(b.type==="text"&&b.value&&!b.text)b={...b,text:b.value};
+ if(b.type==="image"&&b.value&&!b.src)b={...b,src:"images/"+b.value};
+ if(b.type==="icon")return '<article class="project-content-card"><span class="project-icon">'+esc(b.value||"✦")+'</span></article>';
  if(b.type==="heading")return '<article class="project-content-card project-heading-block">'+title+'<p>'+esc(b.text||"")+'</p></article>';
  if(b.type==="text")return '<article class="project-content-card project-text-block">'+esc(b.text||"").replace(/\n/g,"<br>")+'</article>';
  if(b.type==="divider")return '<hr class="project-divider">';
