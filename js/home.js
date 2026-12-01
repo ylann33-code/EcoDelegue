@@ -110,7 +110,7 @@ async function loadProjects() {
         const oldRain=hero?.querySelector(".gift-rain");if(oldRain)oldRain.remove();
         if(banner.motion||legacyStep2){
           const emojis=legacyStep2?["🎁","🎄","🎁","✨","🎁","⭐","🎁"]:(banner.emojis||["🍃","🌱","✨"]).slice(0,16);
-          if(hero){const rainNode=document.createElement("div");rainNode.className="gift-rain";rainNode.setAttribute("aria-hidden","true");emojis.forEach((emoji,i)=>{const span=document.createElement("span");span.textContent=emoji;span.style.setProperty("--fall-delay",(i*.43)+"s");span.style.setProperty("--fall-x",((i*17)%94)+"%");rainNode.append(span)});hero.append(rainNode)}
+          if(hero){const rainNode=document.createElement("div");rainNode.className="gift-rain";rainNode.setAttribute("aria-hidden","true");emojis.forEach((emoji,i)=>{const span=document.createElement("span");span.textContent=emoji;span.style.setProperty("--gift-delay",(i*.43)+"s");span.style.setProperty("--gift-left",((i*17)%94)+"%");span.style.setProperty("--gift-duration",(5.8+(i%4)*.45)+"s");rainNode.append(span)});hero.append(rainNode)}
         }
         const progress=document.querySelector(".hero-progress");if(progress)progress.hidden=true;
         if(featured.badge?.enabled)loadProjectBadge(featured);
