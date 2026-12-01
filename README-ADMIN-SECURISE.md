@@ -66,6 +66,16 @@ firebase deploy --only functions --project eco-delegue
 
 Le projet Firebase est `eco-delegue`. Vérifie que le terminal déploie bien ce projet. Le déploiement crée les fonctions dans la région `europe-west1`.
 
+### 3 bis. Corriger l’accès CORS de la connexion
+
+La fonction callable de connexion est configurée avec CORS activé et une invocation publique (nécessaire avant la connexion). Les autres fonctions restent protégées par le jeton administrateur vérifié dans le code. Après récupération de cette branche, redéploie les fonctions :
+
+```bash
+firebase deploy --only functions --project eco-delegue
+```
+
+Cette commande ne déploie **pas** les règles Realtime Database. Ne lance pas `firebase deploy --only database` pour cette correction : les règles existantes doivent rester inchangées. Le navigateur continuera d’afficher l’ancienne version tant que les fonctions n’auront pas été redéployées sur le projet Firebase.
+
 ### 4. Tester avant de publier le site
 
 1. Déployer les fonctions.
