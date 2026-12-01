@@ -148,15 +148,20 @@ function renderInspector(){
  if(b.type==="text")html+='<label>Texte<textarea data-prop="text" rows="7">'+escapeHtml(b.text||"")+'</textarea></label>';
  if(b.type==="image")html+=field("Adresse de l’image","src",b.src||"")+field("Texte alternatif","alt",b.alt||"");
  if(b.type==="button")html+=field("Texte du bouton","label",b.label||"")+field("Adresse du lien","url",b.url||"https://");
- if(b.type==="counter")html+=field("Valeur actuelle","value",b.value??0)+field("Objectif","target",b.target??100)+field("Unité","unit",b.unit||"actions");
- if(b.type==="todo")html+='<label>Une tâche par ligne<textarea data-list="items" rows="7">'+escapeHtml((b.items||[]).join("\n"))+'</textarea></label>';
+ if(b.type==="buttonGroup")html+='<label>Alignement<select data-prop="align"><option value="center">Centré</option><option value="left">À gauche</option><option value="right">À droite</option></select></label><label>Boutons : un par ligne, format texte | URL<textarea data-buttons rows="6">'+escapeHtml((b.buttons||[]).map(x=>x.label+" | "+x.url).join("\n"))+'</textarea></label><button type="button" data-add-button>＋ Ajouter un bouton</button>';
+ if(["counter","liveCounter"].includes(b.type))html+=field("Valeur initiale","value",b.value??0)+field("Objectif","target",b.target??100)+field("Unité","unit",b.unit||"actions")+(b.type==="liveCounter"?field("Date limite de modification","editableUntil",b.editableUntil||""):"");
+ if(b.type==="todo")html+='<label>Une tâche par ligne<textarea data-list="items" rows="7">'+escapeHtml((b.items||[]).join("\n"))+'</textarea></label><p class="inspector-note">Les cases sont cochables sur la page du projet et la progression est sauvegardée.</p>';
  if(b.type==="timeline")html+='<label>Étapes : date | titre | description<textarea data-timeline rows="8">'+escapeHtml((b.items||[]).map(x=>[x.date,x.title,x.text].join(" | ")).join("\n"))+'</textarea></label>';
  if(b.type==="gallery")html+='<label>Images : une adresse par ligne<textarea data-list="images" rows="6">'+escapeHtml((b.images||[]).join("\n"))+'</textarea></label>';
+ if(b.type==="customHtml")html+=field("Largeur (ex. 100%, 800px)","width",b.width||"100%")+field("Hauteur en pixels","height",b.height||240)+'<label>Code HTML<textarea data-prop="html" rows="12" spellcheck="false">'+escapeHtml(b.html||"")+'</textarea></label><p class="inspector-note">Les scripts et styles actifs sont neutralisés pour protéger le site.</p>';
+ if(b.type==="liveCounter")html+='<p class="inspector-note">Compteur modifiable sur la page publique avec le code à trois chiffres lié au code de publication.</p>';
  if(b.type==="classTracker")html+='<p class="inspector-note">Le suivi des classes reste connecté à boitesNoel/status.</p>';
  if(["harvestCounter","harvestUpdate","harvestHistory"].includes(b.type))html+='<p class="inspector-note">Réutilise le compteur, le formulaire et l’historique Firebase existants. Aucune donnée n’est réinitialisée.</p>';
  if(b.type==="divider")html='<p class="inspector-note">Séparateur visuel entre deux sections.</p>';
  box.innerHTML=html||'<p class="inspector-note">Aucun réglage supplémentaire.</p>';
- box.querySelectorAll("[data-prop]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.prop]=el.value;renderPreview()}));
+ box.querySelectorAll("[data-prop]").forEach(el=>{el.value=b[el.dataset.prop]??el.value;el.addEventListener("input",()=>{b[el.dataset.prop]=el.value;renderPreview()})});
+ const buttonLines=box.querySelector("[data-buttons]");if(buttonLines)buttonLines.addEventListener("input",()=>{b.buttons=buttonLines.value.split("\n").filter(Boolean).map(line=>{const x=line.split("|");return {label:(x[0]||"Bouton").trim(),url:(x.slice(1).join("|")||"https://").trim()}});renderPreview()});
+ box.querySelector("[data-add-button]")?.addEventListener("click",()=>{b.buttons=b.buttons||[];b.buttons.push({label:"Nouveau bouton",url:"https://"});renderInspector()});
  box.querySelectorAll("[data-list]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.list]=el.value.split("\n").map(x=>x.trim()).filter(Boolean);renderPreview()}));
  box.querySelectorAll("[data-timeline]").forEach(el=>el.addEventListener("input",()=>{b.items=el.value.split("\n").filter(Boolean).map(line=>{const p=line.split("|").map(x=>x.trim());return {date:p[0]||"",title:p[1]||"",text:p.slice(2).join(" | ")}});renderPreview()}));
 }
