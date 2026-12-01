@@ -112,7 +112,8 @@ async function loadProjects() {
           if(hero){const rainNode=document.createElement("div");rainNode.className="gift-rain";rainNode.setAttribute("aria-hidden","true");emojis.forEach((emoji,i)=>{const span=document.createElement("span");span.textContent=emoji;span.style.setProperty("--gift-delay",(i*.43)+"s");span.style.setProperty("--gift-left",((i*17)%94)+"%");span.style.setProperty("--gift-duration",(5.8+(i%4)*.45)+"s");rainNode.append(span)});hero.append(rainNode)}
         }
         const progress=document.querySelector(".hero-progress");if(progress)progress.hidden=true;
-        if(featured.badge?.enabled)loadProjectBadge(featured);
+        const hasBadgeBlock=(featured.blocks||[]).some(b=>["todo","counter","liveCounter"].includes(b.type));
+        if(featured.badge?.enabled&&hasBadgeBlock)loadProjectBadge(featured);
         else if(legacyStep2){if(progress)progress.hidden=false;loadChristmasHarvestTotal()}
         else if(featured.progressSource==="boitesNoel"){if(progress)progress.hidden=false;loadChristmasProgress()}
       }
