@@ -36,7 +36,7 @@ async function load(){
   const banner=p.banner||{},enabled=banner.enabled!==false;
   const heading=enabled?(banner.title||p.title):p.title,subtitle=enabled?(banner.subtitle||p.description||""):(p.description||"");
   const emojis=banner.motion?(banner.emojis||["🎁","🎄","✨"]).join(" "):"";
-  const bannerHtml='<section class="project-hero">'+(emojis?'<div class="project-emoji">'+esc(emojis)+'</div>':"")+'<p class="eyebrow">'+esc(p.status||"PROJET ÉCO-DÉLÉGUÉS")+'</p><h1>'+esc(heading)+'</h1><p>'+esc(subtitle)+'</p><div class="project-date">'+esc(banner.dates||p.dates||"")+'</div></section>';
+  const bannerHtml=enabled?'<section class="project-hero">'+(emojis?'<div class="project-emoji">'+esc(emojis)+'</div>':"")+'<p class="eyebrow">'+esc(p.status||"PROJET ÉCO-DÉLÉGUÉS")+'</p><h1>'+esc(heading)+'</h1><p>'+esc(subtitle)+'</p><div class="project-date">'+esc(banner.dates||p.dates||"")+'</div></section>':'<header class="page-heading"><p class="eyebrow">'+esc(p.status||"PROJET ÉCO-DÉLÉGUÉS")+'</p><h1>'+esc(p.title)+'</h1><p>'+esc(p.description||"")+'</p></header>';
   const blocks=Array.isArray(p.blocks)?p.blocks:[];
   if(!blocks.length&&p.progressSource==="boitesNoel")blocks.push({type:"classTracker",title:"Suivi des interventions dans les classes"});
   if(!blocks.length&&p.progressSource==="boitesNoelEtape2")blocks.push({type:"harvestCounter"},{type:"harvestUpdate"},{type:"harvestHistory"});
