@@ -73,41 +73,115 @@ function editDocument(i){
 }
 $("add-document").addEventListener("click",()=>editDocument(documents.length));
 async function saveDocuments(){status("documents-status","Enregistrement dans Firebase…");try{await set(ref(db,"siteContent/documents"),documents);status("documents-status","Informations des documents enregistrées.")}catch(e){status("documents-status",e.message,true)}}
+
+const templates=[
+{id:"todo",name:"Liste de tâches",blocks:[{type:"heading",title:"Les actions à réaliser",text:"Organisons les étapes."},{type:"todo",title:"Nos actions",items:["Préparer le matériel","Informer les participants","Réaliser l’action","Faire le bilan"]}]},
+{id:"counter",name:"Compteur et historique",blocks:[{type:"heading",title:"Notre progression",text:"Suivons les résultats."},{type:"counter",title:"Objectif collectif",value:0,target:100,unit:"actions réalisées"},{type:"notice",title:"Historique",text:"Raconte ici les étapes du projet."}]},
+{id:"timeline",name:"Frise chronologique",blocks:[{type:"heading",title:"Les grandes étapes",text:"Le calendrier du projet."},{type:"timeline",items:[{date:"Étape 1",title:"Préparation",text:"Organiser le projet."},{date:"Étape 2",title:"Action",text:"Passer à l’action."},{date:"Étape 3",title:"Bilan",text:"Partager les résultats."}]}]},
+{id:"gallery",name:"Galerie de réalisations",blocks:[{type:"heading",title:"Nos réalisations",text:"Quelques images du projet."},{type:"gallery",images:["images/realisation-1.jpg","images/realisation-2.jpg"]}]},
+{id:"campaign",name:"Campagne écologique",blocks:[{type:"heading",title:"Agissons pour la planète !",text:"Une campagne pour faire évoluer les habitudes."},{type:"notice",title:"Le saviez-vous ?",text:"Ajoute un fait marquant."},{type:"todo",title:"Les gestes à adopter",items:["Éteindre les lumières","Trier les déchets","Économiser l’eau"]},{type:"button",label:"Découvrir les bons gestes",url:"https://www.ademe.fr/"}]},
+{id:"event",name:"Événement et calendrier",blocks:[{type:"heading",title:"Rendez-vous à ne pas manquer",text:"Toutes les informations pratiques."},{type:"timeline",items:[{date:"À définir",title:"Préparation",text:"Organisation."},{date:"À définir",title:"Jour J",text:"Rendez-vous collectif."}]},{type:"notice",title:"Informations pratiques",text:"Lieu, horaires et matériel."}]},
+{id:"free",name:"Page libre",blocks:[{type:"heading",title:"Bienvenue dans notre projet",text:"Présente ici ton idée."},{type:"text",text:"Clique sur les éléments pour modifier leur contenu."}]}
+];
+const labels={heading:"Titre",text:"Texte",divider:"Séparateur",notice:"Encadré info",image:"Image",gallery:"Galerie",button:"Bouton / lien",todo:"Liste de tâches",timeline:"Frise chronologique",counter:"Compteur",classTracker:"Suivi des classes",harvestCounter:"Compteur récolte",harvestUpdate:"Mise à jour récolte",harvestHistory:"Historique récolte"};
+$("project-template").innerHTML=templates.map(t=>"<option value='"+t.id+"'>"+t.name+"</option>").join("");
+$("project-icon").innerHTML=icons.map(i=>"<option value='"+i+"'>"+i+"</option>").join("");
+let selected=-1,dragged=null;
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function makeBlock(type){
+ const examples={heading:{type,title:"Nouveau titre",text:"Une courte description"},text:{type,text:"Écris ton texte ici…"},divider:{type},notice:{type,title:"Information importante",text:"Écris une information utile."},image:{type,src:"",alt:""},gallery:{type,images:[""]},button:{type,label:"En savoir plus",url:"https://"},todo:{type,title:"Liste des actions",items:["Première tâche","Deuxième tâche"]},timeline:{type,items:[{date:"À définir",title:"Nouvelle étape",text:"Description."}]},counter:{type,title:"Notre objectif",value:0,target:100,unit:"actions"},classTracker:{type,title:"Suivi des interventions dans les classes"},harvestCounter:{type,title:"Total des boîtes récoltées"},harvestUpdate:{type,title:"Mettre à jour le compteur"},harvestHistory:{type,title:"Historique des mises à jour"}};
+ return clone(examples[type]||{type});
+}
+function legacyBlocks(p){
+ if(Array.isArray(p.blocks)&&p.blocks.length)return clone(p.blocks);
+ if(p.id==="boites-noel-etape-1"||p.progressSource==="boitesNoel")return [{type:"heading",title:"Suivi des interventions",text:"Retrouvez les passages prévus dans chaque classe."},makeBlock("classTracker")];
+ if(p.id==="boites-noel-etape-2"||p.progressSource==="boitesNoelEtape2")return [makeBlock("heading"),makeBlock("harvestCounter"),makeBlock("harvestUpdate"),makeBlock("harvestHistory")];
+ return [];
+}
 function renderProjects(){
- const list=$("projects-list");if(!projects.length){list.innerHTML='<p class="empty">Aucun projet.</p>';return}
- list.innerHTML=projects.map(p=>`<article class="item-row"><div><strong>${escapeHtml(p.title)}</strong><small>${escapeHtml(p.shortDescription||p.description||"")} · ${escapeHtml(p.template||"Modèle non précisé")}</small></div><div class="item-actions"><button data-edit-project="${escapeHtml(p.id)}">Modifier</button></div></article>`).join("");
+ const list=$("projects-list");
+ list.innerHTML=projects.length?projects.map(p=>"<article class='item-row'><div><strong>"+escapeHtml(p.title)+"</strong><small>"+escapeHtml(p.shortDescription||p.description||"")+" · "+escapeHtml(p.template||"Page personnalisée")+"</small></div><div class='item-actions'><button data-edit-project='"+escapeHtml(p.id)+"'>Ouvrir dans le constructeur</button></div></article>").join(""):'<p class="empty">Aucun projet.</p>';
  list.querySelectorAll("[data-edit-project]").forEach(b=>b.addEventListener("click",()=>openProject(b.dataset.editProject)));
+ $("load-project-template").innerHTML='<option value="">Choisir un projet…</option>'+projects.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.title)+'</option>').join("");
 }
-function setProjectForm(p={}){
- $("project-title").value=p.title||"";$("project-short").value=p.shortDescription||"";$("project-description").value=p.description||"";$("project-icon").value=p.icon||"gift";$("project-visible").value=p.visibleFrom||"";$("project-status").value=p.status||"";$("project-dates").value=p.dates||"";
+function openProject(id){
+ editingId=id||null;const p=projects.find(x=>x.id===id)||{};editingPage="projet.html";
+ $("project-title").value=p.title||"";$("project-short").value=p.shortDescription||"";$("project-description").value=p.description||"";$("project-icon").value=p.icon||"gift";$("project-visible").value=p.visibleFrom||"";$("project-status").value=p.status||"";$("project-dates").value=p.dates||"";$("project-progress-source").value=p.progressSource||"";
  $("project-banner-enabled").checked=p.banner?.enabled!==false;$("banner-title").value=p.banner?.title||p.title||"";$("banner-subtitle").value=p.banner?.subtitle||p.description||"";$("banner-dates").value=p.banner?.dates||p.dates||"";$("banner-motion").checked=!!p.banner?.motion;$("banner-emojis").value=(p.banner?.emojis||["🎁","🎄","✨","⭐"]).join(" ");
- $("project-template").value=p.template||"todo";$("project-progress-source").value=p.progressSource||"";blocks=Array.isArray(p.blocks)?p.blocks:[];renderBlocks();updateTemplateHelp();
+ $("project-template").value=p.template||"free";blocks=legacyBlocks(p);selected=blocks.length?0:-1;
+ $("project-editor").hidden=false;$("project-editor-title").textContent=id?"Modifier : "+(p.title||"Projet"):"Créer un projet";$("delete-project").hidden=!id;$("project-status-message").textContent="";$("builder-save-status").textContent="";renderBuilder();$("project-editor").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function openProject(id=null){
- editingId=id;const p=projects.find(x=>x.id===id)||{};editingPage=p.page||null;setProjectForm(p);$("project-editor").hidden=false;$("project-editor-title").textContent=id?"Modifier le projet":"Créer un projet";$("delete-project").hidden=!id;$("project-status-message").textContent="";$("project-editor").scrollIntoView({behavior:"smooth",block:"start"});
-}
-$("add-project").addEventListener("click",()=>openProject());$("close-project-editor").addEventListener("click",()=>$("project-editor").hidden=true);
-$("project-template").addEventListener("change",updateTemplateHelp);
-function updateTemplateHelp(){const t=templates.find(x=>x[0]===$("project-template").value);$("template-help").textContent=t?t[2]:"";}
-const blockTypes=[["title","Titre"],["text","Texte"],["icon","Icône"],["image","Image"]];
-$("block-tools").innerHTML=blockTypes.map(([k,label])=>`<button type="button" data-add-block="${k}">＋ ${label}</button>`).join("");
-$("block-tools").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{blocks.push({type:b.dataset.addBlock,value:""});renderBlocks()}));
-function renderBlocks(){
- const box=$("content-blocks");box.innerHTML=blocks.map((b,i)=>`<div class="content-block" draggable="true" data-index="${i}"><strong>☰ ${escapeHtml(b.type)}</strong><label>Contenu ${b.type==="image"?"(nom du fichier dans images/)":""}<input data-block-value="${i}" value="${escapeHtml(b.value||"")}" placeholder="${b.type==="image"?"exemple.jpg":b.type==="icon"?"leaf":"Texte…"}">${b.type==="image"?'<small>Images à déposer dans le dossier GitHub images/.</small>':""}</label><button class="remove" type="button" data-remove-block="${i}">Retirer</button></div>`).join("");
- box.querySelectorAll("[data-block-value]").forEach(input=>input.addEventListener("input",()=>blocks[Number(input.dataset.blockValue)].value=input.value));
- box.querySelectorAll("[data-remove-block]").forEach(b=>b.addEventListener("click",()=>{blocks.splice(Number(b.dataset.removeBlock),1);renderBlocks()}));
- let drag=null;box.querySelectorAll(".content-block").forEach(el=>{
-  el.addEventListener("dragstart",()=>{drag=Number(el.dataset.index);el.classList.add("dragging")});
-  el.addEventListener("dragend",()=>el.classList.remove("dragging"));
-  el.addEventListener("dragover",e=>e.preventDefault());
-  el.addEventListener("drop",e=>{e.preventDefault();const to=Number(el.dataset.index);if(drag===null||drag===to)return;const [moved]=blocks.splice(drag,1);blocks.splice(to,0,moved);drag=null;renderBlocks()});
+$("add-project").addEventListener("click",()=>openProject(null));
+$("close-project-editor").addEventListener("click",()=>$("project-editor").hidden=true);
+function renderPreview(){
+ const enabled=$("project-banner-enabled").checked;$("preview-banner").hidden=!enabled;
+ $("preview-banner").innerHTML=enabled?'<small>'+escapeHtml($("project-status").value||"PROJET ÉCO-DÉLÉGUÉS")+'</small><h1>'+escapeHtml($("banner-title").value||$("project-title").value||"Titre du projet")+'</h1><p>'+escapeHtml($("banner-subtitle").value||$("project-description").value||"")+'</p><small>'+escapeHtml($("banner-dates").value||$("project-dates").value||"")+'</small>'+($("banner-motion").checked?'<span class="preview-emojis">'+escapeHtml($("banner-emojis").value)+'</span>':""):"";
+ $("preview-blocks").innerHTML=blocks.map((b,i)=>{
+ const sel=i===selected?" selected":"",a='class="preview-block'+sel+'" data-block-index="'+i+'" draggable="true"';
+ if(b.type==="divider")return "<div "+a+"><hr></div>";
+ if(b.type==="heading")return "<article "+a+"><h2>"+escapeHtml(b.title||"Titre de section")+"</h2><p>"+escapeHtml(b.text||"")+"</p></article>";
+ if(b.type==="text")return "<article "+a+"><p>"+escapeHtml(b.text||"").replace(/\n/g,"<br>")+"</p></article>";
+ if(b.type==="notice")return "<article "+a+" class='preview-block notice-block"+sel+"'><strong>ⓘ "+escapeHtml(b.title||"Information")+"</strong><p>"+escapeHtml(b.text||"")+"</p></article>";
+ if(b.type==="image")return "<article "+a+"><img class='preview-image' src='"+escapeHtml(b.src||"")+"' alt='"+escapeHtml(b.alt||"")+"' onerror='this.style.display=\"none\"'><small>"+escapeHtml(b.src||"Adresse de l’image à renseigner")+"</small></article>";
+ if(b.type==="gallery")return "<article "+a+"><h3>Galerie</h3>"+(b.images||[]).map(src=>"<p>▧ "+escapeHtml(src)+"</p>").join("")+"</article>";
+ if(b.type==="button")return "<article "+a+"><span class='preview-button'>"+escapeHtml(b.label||"En savoir plus")+" ↗</span></article>";
+ if(b.type==="todo")return "<article "+a+"><h3>"+escapeHtml(b.title||"Liste de tâches")+"</h3>"+(b.items||[]).map(x=>"<p>☐ "+escapeHtml(x)+"</p>").join("")+"</article>";
+ if(b.type==="timeline")return "<article "+a+"><h3>Frise chronologique</h3>"+(b.items||[]).map(x=>"<p><b>"+escapeHtml(x.date)+"</b> · <strong>"+escapeHtml(x.title)+"</strong><br>"+escapeHtml(x.text)+"</p>").join("")+"</article>";
+ if(b.type==="counter")return "<article "+a+"><h3>"+escapeHtml(b.title||"Compteur")+"</h3><strong class='preview-count'>"+escapeHtml(b.value||0)+" / "+escapeHtml(b.target||100)+"</strong><p>"+escapeHtml(b.unit||"actions")+"</p></article>";
+ return "<article "+a+"><h3>"+escapeHtml(b.title||labels[b.type])+"</h3><p class='dynamic-placeholder'>↗ "+escapeHtml(labels[b.type])+" · données Firebase conservées</p></article>";
+ }).join("");
+ $("preview-blocks").querySelectorAll("[data-block-index]").forEach(el=>{
+ el.addEventListener("click",()=>{selected=Number(el.dataset.blockIndex);renderBuilder()});
+ el.addEventListener("dragstart",e=>{dragged=Number(el.dataset.blockIndex);e.dataTransfer.effectAllowed="move"});
+ el.addEventListener("dragover",e=>e.preventDefault());
+ el.addEventListener("drop",e=>{e.preventDefault();const to=Number(el.dataset.blockIndex);if(dragged===null||dragged===to)return;const m=blocks.splice(dragged,1)[0];blocks.splice(to,0,m);selected=to;dragged=null;renderBuilder()});
  });
 }
-$("project-form").addEventListener("submit",async e=>{
- e.preventDefault();const title=$("project-title").value.trim();const id=editingId||title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
- const p={id,title,shortDescription:$("project-short").value.trim(),description:$("project-description").value.trim(),icon:$("project-icon").value,visibleFrom:$("project-visible").value,status:$("project-status").value.trim(),dates:$("project-dates").value.trim(),page:editingPage||"projet.html",template:$("project-template").value,progressSource:$("project-progress-source").value.trim(),banner:{enabled:$("project-banner-enabled").checked,title:$("banner-title").value,subtitle:$("banner-subtitle").value,dates:$("banner-dates").value,motion:$("banner-motion").checked,emojis:$("banner-emojis").value.trim().split(/\s+/).filter(Boolean)},blocks};
- if(!editingId&&projects.some(x=>x.id===id)){status("project-status-message","Un projet utilise déjà cet identifiant.",true);return}
- const index=projects.findIndex(x=>x.id===id);if(index>=0)projects[index]=p;else projects.push(p);
- try{await set(ref(db,"siteContent/projects"),{featuredProjectId,projects});renderProjects();$("project-editor").hidden=true;status("project-status-message","Projet enregistré dans Firebase.")}catch(err){status("project-status-message",err.message,true)}
+function renderInspector(){
+ const box=$("inspector-fields"),b=blocks[selected];$("delete-selected-block").disabled=!b;$("move-block-up").disabled=!b||selected<=0;$("move-block-down").disabled=!b||selected>=blocks.length-1;
+ if(!b){box.innerHTML='<p class="inspector-empty">Sélectionne un bloc dans l’aperçu.</p>';return}
+ let html="",field=(label,key,val)=>'<label>'+label+'<input data-prop="'+key+'" value="'+escapeHtml(val??"")+'"></label>';
+ if(["heading","notice","counter","todo","timeline","classTracker","harvestCounter","harvestUpdate","harvestHistory"].includes(b.type))html+=field("Titre","title",b.title||"");
+ if(["heading","notice"].includes(b.type))html+='<label>Description / contenu<textarea data-prop="text" rows="4">'+escapeHtml(b.text||"")+'</textarea></label>';
+ if(b.type==="text")html+='<label>Texte<textarea data-prop="text" rows="7">'+escapeHtml(b.text||"")+'</textarea></label>';
+ if(b.type==="image")html+=field("Adresse de l’image","src",b.src||"")+field("Texte alternatif","alt",b.alt||"");
+ if(b.type==="button")html+=field("Texte du bouton","label",b.label||"")+field("Adresse du lien","url",b.url||"https://");
+ if(b.type==="counter")html+=field("Valeur actuelle","value",b.value??0)+field("Objectif","target",b.target??100)+field("Unité","unit",b.unit||"actions");
+ if(b.type==="todo")html+='<label>Une tâche par ligne<textarea data-list="items" rows="7">'+escapeHtml((b.items||[]).join("\n"))+'</textarea></label>';
+ if(b.type==="timeline")html+='<label>Étapes : date | titre | description<textarea data-timeline rows="8">'+escapeHtml((b.items||[]).map(x=>[x.date,x.title,x.text].join(" | ")).join("\n"))+'</textarea></label>';
+ if(b.type==="gallery")html+='<label>Images : une adresse par ligne<textarea data-list="images" rows="6">'+escapeHtml((b.images||[]).join("\n"))+'</textarea></label>';
+ if(b.type==="classTracker")html+='<p class="inspector-note">Le suivi des classes reste connecté à boitesNoel/status.</p>';
+ if(["harvestCounter","harvestUpdate","harvestHistory"].includes(b.type))html+='<p class="inspector-note">Réutilise le compteur, le formulaire et l’historique Firebase existants. Aucune donnée n’est réinitialisée.</p>';
+ if(b.type==="divider")html='<p class="inspector-note">Séparateur visuel entre deux sections.</p>';
+ box.innerHTML=html||'<p class="inspector-note">Aucun réglage supplémentaire.</p>';
+ box.querySelectorAll("[data-prop]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.prop]=el.value;renderPreview()}));
+ box.querySelectorAll("[data-list]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.list]=el.value.split("\n").map(x=>x.trim()).filter(Boolean);renderPreview()}));
+ box.querySelectorAll("[data-timeline]").forEach(el=>el.addEventListener("input",()=>{b.items=el.value.split("\n").filter(Boolean).map(line=>{const p=line.split("|").map(x=>x.trim());return {date:p[0]||"",title:p[1]||"",text:p.slice(2).join(" | ")}});renderPreview()}));
+}
+function renderBuilder(){renderPreview();renderInspector()}
+document.querySelectorAll("[data-tool]").forEach(btn=>{
+ btn.addEventListener("click",()=>{blocks.push(makeBlock(btn.dataset.tool));selected=blocks.length-1;renderBuilder()});
+ btn.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",btn.dataset.tool);e.dataTransfer.effectAllowed="copy"});
 });
-$("delete-project").addEventListener("click",async()=>{if(!editingId||!confirm("Supprimer définitivement ce projet ?"))return;projects=projects.filter(p=>p.id!==editingId);if(featuredProjectId===editingId)featuredProjectId=projects[0]?.id||"";try{await set(ref(db,"siteContent/projects"),{featuredProjectId,projects});renderProjects();$("project-editor").hidden=true}catch(e){status("project-status-message",e.message,true)}});
+$("builder-canvas").addEventListener("dragover",e=>e.preventDefault());
+$("builder-canvas").addEventListener("drop",e=>{const type=e.dataTransfer.getData("text/plain");if(!type||!labels[type])return;e.preventDefault();const target=e.target.closest("[data-block-index]"),at=target?Number(target.dataset.blockIndex):blocks.length;blocks.splice(at,0,makeBlock(type));selected=at;renderBuilder()});
+$("canvas-drop-end").addEventListener("click",()=>{blocks.push(makeBlock("text"));selected=blocks.length-1;renderBuilder()});
+$("delete-selected-block").addEventListener("click",()=>{if(selected<0)return;blocks.splice(selected,1);selected=Math.min(selected,blocks.length-1);renderBuilder()});
+$("move-block-up").addEventListener("click",()=>{if(selected<=0)return;[blocks[selected-1],blocks[selected]]=[blocks[selected],blocks[selected-1]];selected--;renderBuilder()});
+$("move-block-down").addEventListener("click",()=>{if(selected<0||selected>=blocks.length-1)return;[blocks[selected+1],blocks[selected]]=[blocks[selected],blocks[selected+1]];selected++;renderBuilder()});
+["project-title","project-description","project-status","project-dates","banner-title","banner-subtitle","banner-dates","banner-emojis","project-banner-enabled","banner-motion"].forEach(id=>$(id).addEventListener("input",renderPreview));
+$("preview-width").addEventListener("change",()=>$("builder-canvas").classList.toggle("mobile-preview",$("preview-width").value==="mobile"));
+$("project-banner-enabled").addEventListener("change",()=>{$("banner-settings").hidden=!$("project-banner-enabled").checked;renderPreview()});
+$("apply-template").addEventListener("click",()=>{const t=templates.find(x=>x.id===$("project-template").value);if(!t)return;if(!confirm("Remplacer les blocs actuels par le modèle « "+t.name+" » ?"))return;blocks=clone(t.blocks);selected=0;renderBuilder()});
+$("load-existing-project").addEventListener("click",()=>{const p=projects.find(x=>x.id===$("load-project-template").value);if(!p)return;if(!confirm("Charger le contenu de « "+p.title+" » ? Le projet source ne sera pas modifié."))return;blocks=legacyBlocks(p);$("project-template").value=p.template||"free";selected=blocks.length?0:-1;renderBuilder()});
+function saveProject(){
+ const title=$("project-title").value.trim();if(!title){status("project-status-message","Ajoute un titre au projet.",true);return}
+ const id=editingId||title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ if(!editingId&&projects.some(x=>x.id===id)){status("project-status-message","Un projet utilise déjà cet identifiant.",true);return}
+ const p={id,title,shortDescription:$("project-short").value.trim(),description:$("project-description").value.trim(),icon:$("project-icon").value,visibleFrom:$("project-visible").value,status:$("project-status").value.trim(),dates:$("project-dates").value.trim(),page:"projet.html",template:$("project-template").value,progressSource:$("project-progress-source").value.trim(),banner:{enabled:$("project-banner-enabled").checked,title:$("banner-title").value,subtitle:$("banner-subtitle").value,dates:$("banner-dates").value,motion:$("banner-motion").checked,emojis:$("banner-emojis").value.trim().split(/\s+/).filter(Boolean)},blocks:clone(blocks)};
+ const i=projects.findIndex(x=>x.id===id);if(i>=0)projects[i]=p;else projects.push(p);
+ $("save-project").disabled=$("save-project-bottom").disabled=true;status("builder-save-status","Enregistrement dans Firebase…");
+ set(ref(db,"siteContent/projects"),{featuredProjectId,projects}).then(()=>{renderProjects();status("builder-save-status","Projet enregistré.");status("project-status-message","Projet enregistré dans Firebase.");$("project-editor").hidden=true}).catch(err=>{status("builder-save-status",err.message,true);status("project-status-message",err.message,true)}).finally(()=>{$("save-project").disabled=$("save-project-bottom").disabled=false});
+}
+$("save-project").addEventListener("click",saveProject);$("save-project-bottom").addEventListener("click",saveProject);
+$("delete-project").addEventListener("click",async()=>{if(!editingId||!confirm("Supprimer définitivement ce projet ?"))return;projects=projects.filter(p=>p.id!==editingId);if(featuredProjectId===editingId)featuredProjectId=projects[0]?.id||"";try{await set(ref(db,"siteContent/projects"),{featuredProjectId,projects});renderProjects();$("project-editor").hidden=true;status("project-status-message","Projet supprimé.")}catch(e){status("project-status-message",e.message,true)}});
