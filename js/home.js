@@ -98,24 +98,62 @@ async function loadProjects() {
     const featured = [...visibleProjects].sort((a,b) => (b.visibleFrom || "").localeCompare(a.visibleFrom || ""))[0]
       || config.projects.find(project => project.id === config.featuredProjectId);
     if (featured) {
-      if ($("project-title")) $("project-title").textContent = featured.title;
-      if ($("project-description")) $("project-description").textContent = featured.description || "";
-      if ($("project-dates")) $("project-dates").textContent = featured.dates || "";
-      const badge = document.querySelector(".hero .pill");
-      if (badge) badge.textContent = featured.status || "PROJET À LA UNE";
-      if (featured.progressSource === "boitesNoel") loadChristmasProgress();
-      else if (featured.progressSource === "boitesNoelEtape2") loadChristmasHarvestTotal();
-      else {
-        const progress = document.querySelector(".hero-progress");
-        if (progress) progress.hidden = true;
+      const hero=document.querySelector(".hero"),banner=featured.banner||{};
+      const legacyStep2=featured.progressSource==="boitesNoelEtape2"&&!featured.banner;
+      const enabled=banner.enabled===true||legacyStep2;
+      if(hero)hero.hidden=!enabled;
+      if(enabled){
+        if($("project-title"))$("project-title").textContent=banner.title||featured.title;
+        if($("project-description"))$("project-description").textContent=banner.subtitle||featured.description||"";
+        if($("project-dates"))$("project-dates").textContent=banner.dates||featured.dates||"";
+        const pill=document.querySelector(".hero .pill");if(pill)pill.textContent=featured.status||"PROJET À LA UNE";
+        const oldRain=hero?.querySelector(".gift-rain");if(oldRain)oldRain.remove();
+        if(banner.motion||legacyStep2){
+          const emojis=legacyStep2?["🎁","🎄","🎁","✨","🎁","⭐","🎁"]:(banner.emojis||["🍃","🌱","✨"]).slice(0,16);
+          if(hero){const rainNode=document.createElement("div");rainNode.className="gift-rain";rainNode.setAttribute("aria-hidden","true");emojis.forEach((emoji,i)=>{const span=document.createElement("span");span.textContent=emoji;span.style.setProperty("--fall-delay",(i*.43)+"s");span.style.setProperty("--fall-x",((i*17)%94)+"%");rainNode.append(span)});hero.append(rainNode)}
+        }
+        const progress=document.querySelector(".hero-progress");if(progress)progress.hidden=true;
+        if(featured.badge?.enabled)loadProjectBadge(featured);
+        else if(legacyStep2)loadChristmasHarvestTotal();
+        else if(featured.progressSource==="boitesNoel")loadChristmasProgress();
       }
     } else {
-      if (container) container.innerHTML = '<p class="empty">Aucun projet à afficher.</p>';
+      const hero=document.querySelector(".hero");if(hero)hero.hidden=true;
+      if(container)container.innerHTML='<p class="empty">Aucun projet à afficher.</p>';
     }
   } catch (error) {
     console.error("Chargement des projets impossible :", error);
     if (container) container.innerHTML = '<p class="empty">Impossible de charger les projets.</p>';
   }
+}
+
+
+async function loadProjectBadge(project){
+ const hero=document.querySelector(".hero"),progress=document.querySelector(".hero-progress"),output=$("progress-percent"),fill=$("progress-fill"),date=$("project-dates");
+ if(!hero||!progress||!output||!fill)return;
+ progress.hidden=false;
+ const blocks=project.blocks||[];
+ let block=blocks.find(b=>b.id===project.badge?.sourceBlockId);
+ if(!block)block=blocks.find(b=>b.type==="todo"||b.type==="liveCounter"||b.type==="counter");
+ if(!block){progress.hidden=true;return}
+ try{
+  const db=await connectFirebase(),base="siteContent/projectInteractions/"+project.id;
+  if(block.type==="todo"){
+   const items=block.items||[];
+   onValue(ref(db,base+"/todos/"+(block.id||"todo")),snap=>{
+    const state=snap.val()||{},done=items.filter((_,i)=>state[i]===true).length,pct=items.length?Math.round(done/items.length*100):0;
+    output.textContent=done+" / "+items.length+" tâches";fill.style.width=pct+"%";if(date)date.textContent=project.dates||pct+" % terminé";
+   },e=>console.error("Badge liste à cocher :",e));
+  }else if(block.type==="liveCounter"){
+   onValue(ref(db,base+"/counters/"+(block.id||"counter")),snap=>{
+    const value=Number(snap.val()?.value??block.value??0),target=Number(block.target)||0,pct=target?Math.min(100,Math.round(value/target*100)):0;
+    output.textContent=value.toLocaleString("fr-FR")+" / "+target.toLocaleString("fr-FR")+" "+(block.unit||"");fill.style.width=pct+"%";if(date)date.textContent=project.dates||pct+" % de l’objectif";
+   },e=>console.error("Badge compteur :",e));
+  }else{
+   const value=Number(block.value)||0,target=Number(block.target)||0,pct=target?Math.min(100,Math.round(value/target*100)):0;
+   output.textContent=value.toLocaleString("fr-FR")+" / "+target.toLocaleString("fr-FR")+" "+(block.unit||"");fill.style.width=pct+"%";if(date)date.textContent=project.dates||pct+" % de l’objectif";
+  }
+ }catch(e){console.error("Impossible de charger le badge :",e);progress.hidden=true}
 }
 
 function formatHarvestCount(value) {
