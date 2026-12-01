@@ -99,8 +99,10 @@ async function load(){
    ids.forEach(key=>{if(document.getElementById(key))return;const el=document.createElement(key==="harvest-submit"?"button":key==="new-total"||key==="harvest-code"?"input":"div");el.id=key;if(key==="harvest-submit"){el.type="submit";el.textContent="Enregistrer"}if(key==="new-total")el.type="number";if(key==="harvest-code")el.type="password";support.append(el)});
    if(!document.getElementById("harvest-form")){const form=document.createElement("form");form.id="harvest-form";form.hidden=true;form.append(support);root.append(form)}else root.append(support);
   }
-  const db=await connectFirebase();
-  initProjectInteractions(db,p,blocks);
+  if(blocks.some(b=>["todo","liveCounter"].includes(b.type))){
+   try{const db=await connectFirebase();initProjectInteractions(db,p,blocks)}
+   catch(e){root.insertAdjacentHTML("beforeend",'<p class="empty">Les éléments interactifs ne peuvent pas se connecter à Firebase pour le moment.</p>');console.error(e)}
+  }
   if(blocks.some(b=>b.type==="classTracker"))import("./boites-noel.js");
   if(blocks.some(b=>["harvestCounter","harvestUpdate","harvestHistory"].includes(b.type)))import("./boites-noel-recolte.js");
  }catch(error){root.innerHTML='<p class="empty">'+esc(error.message)+'</p>'}
