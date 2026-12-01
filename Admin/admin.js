@@ -1,4 +1,4 @@
-import { connectFirebase, ref, get, set, push } from "../js/firebase.js";
+import { connectFirebase, ref, get, set, push, runTransaction } from "../js/firebase.js";
 
 const $ = id => document.getElementById(id);
 let db = null, documents = [], projects = [], editingId = null, editingPage = null, featuredProjectId = "", blocks = [];
@@ -89,11 +89,11 @@ $("project-icon").innerHTML=icons.map(i=>"<option value='"+i+"'>"+i+"</option>")
 let selected=-1,dragged=null;
 function clone(x){return JSON.parse(JSON.stringify(x))}
 function makeBlock(type){
- const examples={heading:{type,title:"Nouveau titre",text:"Une courte description"},text:{type,text:"Écris ton texte ici…"},divider:{type},notice:{type,title:"Information importante",text:"Écris une information utile."},image:{type,src:"",alt:""},gallery:{type,images:[""]},button:{type,label:"En savoir plus",url:"https://"},todo:{type,title:"Liste des actions",items:["Première tâche","Deuxième tâche"]},timeline:{type,items:[{date:"À définir",title:"Nouvelle étape",text:"Description."}]},counter:{type,title:"Notre objectif",value:0,target:100,unit:"actions"},classTracker:{type,title:"Suivi des interventions dans les classes"},harvestCounter:{type,title:"Total des boîtes récoltées"},harvestUpdate:{type,title:"Mettre à jour le compteur"},harvestHistory:{type,title:"Historique des mises à jour"}};
+ const examples={heading:{type,title:"Nouveau titre",text:"Une courte description"},text:{type,text:"Écris ton texte ici…"},divider:{type},notice:{type,title:"Information importante",text:"Écris une information utile."},image:{type,src:"",alt:""},gallery:{type,images:[""]},button:{type,label:"En savoir plus",url:"https://"},todo:{type,id:"todo-"+Date.now(),title:"Liste des actions",items:["Première tâche","Deuxième tâche"]},timeline:{type,items:[{date:"À définir",title:"Nouvelle étape",text:"Description."}]},counter:{type,id:"counter-"+Date.now(),title:"Notre objectif",value:0,target:100,unit:"actions"},liveCounter:{type:"liveCounter",id:"counter-"+Date.now(),title:"Compteur du projet",value:0,target:100,unit:"actions",editableUntil:""},classTracker:{type,title:"Suivi des interventions dans les classes"},harvestCounter:{type,title:"Total des boîtes récoltées"},harvestUpdate:{type,title:"Mettre à jour le compteur"},harvestHistory:{type,title:"Historique des mises à jour"},buttonGroup:{type,align:"center",buttons:[{label:"En savoir plus",url:"https://"}]},customHtml:{type,width:"100%",height:240,html:"<div>Bonjour !</div>"}};
  return clone(examples[type]||{type});
 }
 function legacyBlocks(p){
- if(Array.isArray(p.blocks)&&p.blocks.length)return clone(p.blocks).map(b=>{if(b.type==="title")return {type:"heading",title:b.value||b.title||"Titre",text:b.text||""};if(b.type==="text")return {type:"text",text:b.value||b.text||""};if(b.type==="icon")return {type:"notice",title:b.value||"Icône",text:""};if(b.type==="image")return {type:"image",src:b.src||("images/"+(b.value||"")),alt:b.alt||""};return b});
+ if(Array.isArray(p.blocks)&&p.blocks.length)return clone(p.blocks).map((b,i)=>{if(["todo","counter","liveCounter"].includes(b.type)&&!b.id)b.id=b.type+"-"+i;if(b.type==="title")return {type:"heading",title:b.value||b.title||"Titre",text:b.text||""};if(b.type==="text")return {type:"text",text:b.value||b.text||""};if(b.type==="icon")return {type:"notice",title:b.value||"Icône",text:""};if(b.type==="image")return {type:"image",src:b.src||("images/"+(b.value||"")),alt:b.alt||""};return b});
  if(p.id==="boites-noel-etape-1"||p.progressSource==="boitesNoel")return [{type:"heading",title:"Suivi des interventions",text:"Retrouvez les passages prévus dans chaque classe."},makeBlock("classTracker")];
  if(p.id==="boites-noel-etape-2"||p.progressSource==="boitesNoelEtape2")return [makeBlock("heading"),makeBlock("harvestCounter"),makeBlock("harvestUpdate"),makeBlock("harvestHistory")];
  return [];
