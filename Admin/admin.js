@@ -165,7 +165,8 @@ function renderInspector(){
  box.querySelectorAll("[data-list]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.list]=el.value.split("\n").map(x=>x.trim()).filter(Boolean);renderPreview()}));
  box.querySelectorAll("[data-timeline]").forEach(el=>el.addEventListener("input",()=>{b.items=el.value.split("\n").filter(Boolean).map(line=>{const p=line.split("|").map(x=>x.trim());return {date:p[0]||"",title:p[1]||"",text:p.slice(2).join(" | ")}});renderPreview()}));
 }
-function renderBuilder(){renderPreview();renderInspector()}
+function badgeOptions(selectedId){return '<option value="">Détection automatique</option>'+blocks.filter(b=>["todo","counter","liveCounter"].includes(b.type)).map((b,i)=>'<option value="'+escapeHtml(b.id||b.type+"-"+i)+'" '+((b.id||b.type+"-"+i)===selectedId?"selected":"")+'>'+escapeHtml(b.title||(b.type==="todo"?"Liste à cocher":"Compteur"))+'</option>').join("")}
+function renderBuilder(){renderPreview();renderInspector();$("badge-source").innerHTML=badgeOptions($("badge-source").value);const candidates=blocks.filter(b=>["todo","counter","liveCounter"].includes(b.type));$("badge-help").textContent=candidates.length?"Progression détectée : "+candidates.length+" élément(s) interactif(s).":"Ajoute une liste à cocher ou un compteur pour activer cette option.";if(!candidates.length)$("badge-enabled").checked=false}
 document.querySelectorAll("[data-tool]").forEach(btn=>{
  btn.addEventListener("click",()=>{blocks.push(makeBlock(btn.dataset.tool));selected=blocks.length-1;renderBuilder()});
  btn.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",btn.dataset.tool);e.dataTransfer.effectAllowed="copy"});
