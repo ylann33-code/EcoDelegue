@@ -95,8 +95,7 @@ async function loadProjects() {
     const today = localDateKey();
     const visibleProjects = config.projects.filter(project => !project.visibleFrom || project.visibleFrom <= today);
     renderProjects(config.projects);
-    const featured = [...visibleProjects].sort((a,b) => (b.visibleFrom || "").localeCompare(a.visibleFrom || ""))[0]
-      || config.projects.find(project => project.id === config.featuredProjectId);
+    const featured = [...visibleProjects].sort((a,b) => (b.visibleFrom || "").localeCompare(a.visibleFrom || ""))[0];
     if (featured) {
       const hero=document.querySelector(".hero"),banner=featured.banner||{};
       const legacyStep2=featured.progressSource==="boitesNoelEtape2";
