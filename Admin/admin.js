@@ -124,10 +124,12 @@ function renderPreview(){
  if(b.type==="notice")return "<article "+a+" class='preview-block notice-block"+sel+"'><strong>ⓘ "+escapeHtml(b.title||"Information")+"</strong><p>"+escapeHtml(b.text||"")+"</p></article>";
  if(b.type==="image")return "<article "+a+"><img class='preview-image' src='"+escapeHtml(b.src||"")+"' alt='"+escapeHtml(b.alt||"")+"' onerror='this.style.display=\"none\"'><small>"+escapeHtml(b.src||"Adresse de l’image à renseigner")+"</small></article>";
  if(b.type==="gallery")return "<article "+a+"><h3>Galerie</h3>"+(b.images||[]).map(src=>"<p>▧ "+escapeHtml(src)+"</p>").join("")+"</article>";
- if(b.type==="button")return "<article "+a+"><span class='preview-button'>"+escapeHtml(b.label||"En savoir plus")+" ↗</span></article>";
- if(b.type==="todo")return "<article "+a+"><h3>"+escapeHtml(b.title||"Liste de tâches")+"</h3>"+(b.items||[]).map(x=>"<p>☐ "+escapeHtml(x)+"</p>").join("")+"</article>";
+ if(b.type==="button")return "<article "+a+" style='text-align:center'><span class='preview-button'>"+escapeHtml(b.label||"En savoir plus")+" ↗</span></article>";
+ if(b.type==="todo")return "<article "+a+"><h3>"+escapeHtml(b.title||"Liste à cocher")+"</h3>"+(b.items||[]).map(x=>"<p>☐ "+escapeHtml(x)+"</p>").join("")+"<small>Cases interactives · progression enregistrée</small></article>";
+ if(b.type==="customHtml")return "<article "+a+"><h3>Zone HTML personnalisée</h3><div class='custom-html-preview'>Code HTML personnalisé</div><small>"+escapeHtml(b.width||"100%")+" · "+escapeHtml(b.height||240)+" px</small></article>";
+ if(b.type==="buttonGroup")return "<article "+a+" style='text-align:"+(b.align||"center")+"'>"+(b.buttons||[]).map(x=>"<span class='preview-button'>"+escapeHtml(x.label)+" ↗</span>").join(" ")+"</article>";
  if(b.type==="timeline")return "<article "+a+"><h3>Frise chronologique</h3>"+(b.items||[]).map(x=>"<p><b>"+escapeHtml(x.date)+"</b> · <strong>"+escapeHtml(x.title)+"</strong><br>"+escapeHtml(x.text)+"</p>").join("")+"</article>";
- if(b.type==="counter")return "<article "+a+"><h3>"+escapeHtml(b.title||"Compteur")+"</h3><strong class='preview-count'>"+escapeHtml(b.value||0)+" / "+escapeHtml(b.target||100)+"</strong><p>"+escapeHtml(b.unit||"actions")+"</p></article>";
+ if(b.type==="counter"||b.type==="liveCounter")return "<article "+a+"><h3>"+escapeHtml(b.title||"Compteur")+"</h3><strong class='preview-count'>"+escapeHtml(b.value||0)+" / "+escapeHtml(b.target||100)+"</strong><p>"+escapeHtml(b.unit||"actions")+"</p>"+(b.type==="liveCounter"?"<small>Modifiable depuis la page avec un code à 3 chiffres</small>":"")+"</article>";
  return "<article "+a+"><h3>"+escapeHtml(b.title||labels[b.type])+"</h3><p class='dynamic-placeholder'>↗ "+escapeHtml(labels[b.type])+" · données Firebase conservées</p></article>";
  }).join("");
  $("preview-blocks").querySelectorAll("[data-block-index]").forEach(el=>{
