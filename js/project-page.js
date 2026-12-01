@@ -1,4 +1,4 @@
-import {connectFirebase,ref,get,onValue,set,runTransaction} from "./firebase.js";
+import {connectFirebase,ref,get,onValue,set,push,runTransaction} from "./firebase.js";
 const root=document.getElementById("project-content");
 const id=new URLSearchParams(location.search).get("id");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -22,7 +22,7 @@ function renderBlock(b){
  if(b.type==="timeline")return '<article class="project-content-card">'+title+'<div class="project-timeline">'+(b.items||[]).map(x=>'<div class="project-timeline-item"><time>'+esc(x.date)+'</time><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.text)+'</p></div></div>').join("")+'</div></article>';
  if(b.type==="counter"||b.type==="liveCounter"){
   const v=Math.max(0,Number(b.value)||0),target=Math.max(0,Number(b.target)||0),pct=target?Math.min(100,v/target*100):0;
-  return '<article class="project-content-card project-counter" '+(b.type==="liveCounter"?'data-counter-block="'+esc(b.id||"counter")+'"':"")+'>'+title+'<strong '+(b.type==="liveCounter"?'data-counter-value':"")+'>'+v.toLocaleString("fr-FR")+'</strong><span> / '+target.toLocaleString("fr-FR")+'</span><p>'+esc(b.unit||"actions")+'</p><div class="project-counter-track"><span '+(b.type==="liveCounter"?'data-counter-fill':"")+' style="width:'+pct+'%"></span></div>'+(b.type==="liveCounter"?'<form class="project-counter-form" data-counter-form><label>Nouveau total<input type="number" min="0" step="1" required></label><label>Code de modification (3 chiffres)<input type="password" inputmode="numeric" pattern="[0-9]{3}" maxlength="3" required></label><button class="project-action" type="submit">Mettre à jour</button><small data-counter-status role="status"></small></form>':"")+'</article>';
+  return '<article class="project-content-card project-counter" '+(b.type==="liveCounter"?'data-counter-block="'+esc(b.id||"counter")+'"':"")+'>'+title+'<strong '+(b.type==="liveCounter"?'data-counter-value':"")+'>'+v.toLocaleString("fr-FR")+'</strong><span> / '+target.toLocaleString("fr-FR")+'</span><p>'+esc(b.unit||"actions")+'</p><div class="project-counter-track"><span '+(b.type==="liveCounter"?'data-counter-fill':"")+' style="width:'+pct+'%"></span></div>'+(b.type==="liveCounter"?'<form class="project-counter-form" data-counter-form><label>Nouveau total<input type="number" min="0" step="1" required></label><label>Code de modification (3 chiffres)<input type="password" inputmode="numeric" pattern="[0-9]{3}" maxlength="3" required></label><button class="project-action" type="submit">Mettre à jour</button><small data-counter-status role="status"></small></form><div class="project-counter-history" data-counter-history></div>':"")+'</article>';
  }
  if(b.type==="customHtml"){
   const safe=String(b.html||"").replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,"").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,"").replace(/(href|src)\s*=\s*(['"])\s*javascript:[\s\S]*?\2/gi,"$1=$2#$2");
@@ -57,9 +57,9 @@ async function initProjectInteractions(db,project,blocks){
   }
   if(block.type==="liveCounter"){
    const card=root.querySelector('[data-counter-block="'+CSS.escape(block.id||"counter")+'"]');if(!card)continue;
-   const path=ref(db,base+"/counters/"+(block.id||"counter")),value=card.querySelector("[data-counter-value]"),fill=card.querySelector("[data-counter-fill]"),form=card.querySelector("[data-counter-form]"),status=form?.querySelector("[data-counter-status]"),amount=form?.querySelector('input[type="number"]');
+   const counterPath=base+"/counters/"+(block.id||"counter"),path=ref(db,counterPath),value=card.querySelector("[data-counter-value]"),fill=card.querySelector("[data-counter-fill]"),form=card.querySelector("[data-counter-form]"),status=form?.querySelector("[data-counter-status]"),amount=form?.querySelector('input[type="number"]'),historyBox=card.querySelector("[data-counter-history]");
    let current=Number(block.value)||0;
-   onValue(path,snap=>{if(snap.exists())current=Number(snap.val().value)||0;value.textContent=current.toLocaleString("fr-FR");fill.style.width=(Number(block.target)>0?Math.min(100,current/Number(block.target)*100):0)+"%";if(amount)amount.value=current});
+   onValue(path,snap=>{const data=snap.val()||{};current=Number(data.value??block.value)||0;value.textContent=current.toLocaleString("fr-FR");fill.style.width=(Number(block.target)>0?Math.min(100,current/Number(block.target)*100):0)+"%";if(amount)amount.value=current;if(historyBox){historyBox.replaceChildren();Object.values(data.history||{}).sort((a,b)=>Number(b.updatedAt||0)-Number(a.updatedAt||0)).slice(0,20).forEach(entry=>{const row=document.createElement("p");row.textContent=(entry.updatedAt?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(entry.updatedAt)):"Date inconnue")+" · "+Number(entry.total||0).toLocaleString("fr-FR")+" "+(block.unit||"")+" · +"+Number(entry.added||0);historyBox.append(row)})}});
    if(form)form.addEventListener("submit",async e=>{
     e.preventDefault();const inputs=form.querySelectorAll("input"),next=Number(inputs[0].value),code=inputs[1].value.trim();
     if(!Number.isSafeInteger(next)||next<current){status.textContent="Le total doit être un entier supérieur ou égal au total actuel.";return}
@@ -69,7 +69,7 @@ async function initProjectInteractions(db,project,blocks){
      if(block.editableUntil&&new Date().toISOString().slice(0,10)>block.editableUntil)throw Error("La date limite de modification est dépassée.");
      const pass=await get(ref(db,"motDePasse")),raw=pass.val(),saved=typeof raw==="string"?raw.trim():Number.isSafeInteger(raw)?String(raw):"";
      if(!/^\d{8}$/.test(saved)||code!==saved.slice(0,3))throw Error("Le code de modification est incorrect.");
-     const result=await runTransaction(path,data=>{const old=Number(data?.value??block.value??0);if(next<old)return;return {value:next,updatedAt:Date.now()}});
+     const historyKey=push(ref(db,counterPath+"/history")).key,timestamp=Date.now();const result=await runTransaction(path,data=>{const old=Number(data?.value??block.value??0);if(next<old)return;const history={...(data?.history||{})};history[historyKey]={previousTotal:old,total:next,added:next-old,updatedAt:timestamp};return {...(data||{}),value:next,updatedAt:timestamp,history}});
      if(!result.committed)throw Error("Le compteur a changé ou la valeur est invalide.");
      inputs[1].value="";status.textContent="Compteur mis à jour !";
     }catch(err){status.textContent=err.message}finally{button.disabled=false}
