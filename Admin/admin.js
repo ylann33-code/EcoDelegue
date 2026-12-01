@@ -93,7 +93,7 @@ function makeBlock(type){
  return clone(examples[type]||{type});
 }
 function legacyBlocks(p){
- if(Array.isArray(p.blocks)&&p.blocks.length)return clone(p.blocks);
+ if(Array.isArray(p.blocks)&&p.blocks.length)return clone(p.blocks).map(b=>{if(b.type==="title")return {type:"heading",title:b.value||b.title||"Titre",text:b.text||""};if(b.type==="text")return {type:"text",text:b.value||b.text||""};if(b.type==="icon")return {type:"notice",title:b.value||"Icône",text:""};if(b.type==="image")return {type:"image",src:b.src||("images/"+(b.value||"")),alt:b.alt||""};return b});
  if(p.id==="boites-noel-etape-1"||p.progressSource==="boitesNoel")return [{type:"heading",title:"Suivi des interventions",text:"Retrouvez les passages prévus dans chaque classe."},makeBlock("classTracker")];
  if(p.id==="boites-noel-etape-2"||p.progressSource==="boitesNoelEtape2")return [makeBlock("heading"),makeBlock("harvestCounter"),makeBlock("harvestUpdate"),makeBlock("harvestHistory")];
  return [];
