@@ -99,8 +99,8 @@ async function loadProjects() {
       || config.projects.find(project => project.id === config.featuredProjectId);
     if (featured) {
       const hero=document.querySelector(".hero"),banner=featured.banner||{};
-      const legacyStep2=featured.progressSource==="boitesNoelEtape2"&&!featured.banner;
-      const enabled=banner.enabled===true||legacyStep2;
+      const legacyStep2=featured.progressSource==="boitesNoelEtape2";
+      const enabled=banner.enabled===false?false:(banner.enabled===true||legacyStep2);
       if(hero)hero.hidden=!enabled;
       if(enabled){
         if($("project-title"))$("project-title").textContent=banner.title||featured.title;
@@ -114,8 +114,8 @@ async function loadProjects() {
         }
         const progress=document.querySelector(".hero-progress");if(progress)progress.hidden=true;
         if(featured.badge?.enabled)loadProjectBadge(featured);
-        else if(legacyStep2)loadChristmasHarvestTotal();
-        else if(featured.progressSource==="boitesNoel")loadChristmasProgress();
+        else if(legacyStep2){if(progress)progress.hidden=false;loadChristmasHarvestTotal()}
+        else if(featured.progressSource==="boitesNoel"){if(progress)progress.hidden=false;loadChristmasProgress()}
       }
     } else {
       const hero=document.querySelector(".hero");if(hero)hero.hidden=true;
