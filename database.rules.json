@@ -1,0 +1,47 @@
+{
+  "rules": {
+    "boitesNoel": {
+      "status": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        "$classId": {
+          ".validate": "newData.hasChildren(['completed', 'updatedAt']) && newData.child('completed').isBoolean() && newData.child('updatedAt').isNumber()"
+        }
+      }
+    },
+    "boitesNoelEtape2": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "announcements": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$announcementId": {
+        ".validate": "newData.hasChildren(['title', 'author', 'text', 'createdAt']) && newData.child('title').isString() && newData.child('author').isString() && newData.child('text').isString() && newData.child('createdAt').isNumber()"
+      }
+    },
+    "motDePasse": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".validate": "newData.isString() && newData.val().matches(/^[0-9]{8}$/)"
+    },
+    "motDePasseAdmin": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "_adminLoginAttempts": {
+      ".read": false,
+      ".write": false
+    },
+    "siteContent": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "dashboard": {
+      "content": {
+        ".read": "auth != null",
+        ".write": false
+      }
+    }
+  }
+}
