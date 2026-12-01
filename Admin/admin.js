@@ -3,7 +3,7 @@ import { connectFirebase, ref, get, set, push } from "../js/firebase.js";
 const $ = id => document.getElementById(id);
 let db = null, documents = [], projects = [], editingId = null, editingPage = null, featuredProjectId = "", blocks = [];
 const icons = ["gift","leaf","calendar","sprout","recycle","globe","water","sun","wind","tree","flower","bike","school","heart","hands","book","bottle","trash","food","community","seed"];
-const templates = [
+const legacyTemplates = [
  ["counter","Compteur et historique","Un compteur collectif avec total, ajouts et historique."],
  ["todo","Liste de tâches","Une liste de tâches avec cases à cocher et progression."],
  ["timeline","Frise chronologique","Des étapes datées pour suivre l’avancement."],
@@ -12,7 +12,7 @@ const templates = [
  ["event","Événement et calendrier","Les dates clés, le lieu et les informations pratiques."],
  ["campaign","Campagne de sensibilisation","Une campagne avec messages, actions et ressources."]
 ];
-$("project-template").innerHTML = templates.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");
+$("project-template").innerHTML = legacyTemplates.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");
 $("project-icon").innerHTML = icons.map(i=>`<option value="${i}">${i}</option>`).join("");
 function status(id,message,error=false){const el=$(id);el.textContent=message;el.classList.toggle("error",error)}
 function showWorkspace(){ $("login-card").hidden=true;$("workspace").hidden=false; }
