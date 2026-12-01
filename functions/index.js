@@ -10,7 +10,7 @@ const db = getDatabase();
 // La connexion admin est appelée avant toute authentification : la fonction doit
 // être publiquement invocable, tandis que les opérations d’écriture restent
 // protégées par le jeton administrateur et les contrôles requireAdmin().
-const CALLABLE_OPTIONS = { region: "europe-west1", cors: true, invoker: "public" };
+const CALLABLE_OPTIONS = { region: "europe-west1", cors: ["https://ylann33-code.github.io"], invoker: "public" };
 
 function safeEqual(a, b) {
   const left = Buffer.from(String(a));
