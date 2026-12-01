@@ -162,7 +162,7 @@ function renderInspector(){
  box.innerHTML=html||'<p class="inspector-note">Aucun réglage supplémentaire.</p>';
  box.querySelectorAll("[data-prop]").forEach(el=>{el.value=b[el.dataset.prop]??el.value;el.addEventListener("input",()=>{b[el.dataset.prop]=el.value;renderPreview()})});
  const buttonLines=box.querySelector("[data-buttons]");if(buttonLines)buttonLines.addEventListener("input",()=>{b.buttons=buttonLines.value.split("\n").filter(Boolean).map(line=>{const x=line.split("|");return {label:(x[0]||"Bouton").trim(),url:(x.slice(1).join("|")||"https://").trim()}});renderPreview()});
- box.querySelector("[data-add-button]")?.addEventListener("click",()=>{b.buttons=b.buttons||[];b.buttons.push({label:"Nouveau bouton",url:"https://"});renderInspector()});
+ box.querySelector("[data-add-button]")?.addEventListener("click",()=>{b.buttons=b.buttons||[];b.buttons.push({label:"Nouveau bouton",url:"https://"});renderBuilder()});
  box.querySelectorAll("[data-list]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.list]=el.value.split("\n").map(x=>x.trim()).filter(Boolean);renderPreview()}));
  box.querySelectorAll("[data-timeline]").forEach(el=>el.addEventListener("input",()=>{b.items=el.value.split("\n").filter(Boolean).map(line=>{const p=line.split("|").map(x=>x.trim());return {date:p[0]||"",title:p[1]||"",text:p.slice(2).join(" | ")}});renderPreview()}));
 }
