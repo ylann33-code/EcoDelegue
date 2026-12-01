@@ -45,7 +45,7 @@ async function load(){
    const support=document.createElement("div");support.hidden=true;
    const ids=["harvest-total","harvest-label","harvest-updated","new-total","harvest-code","harvest-submit","harvest-status","today-added","best-day","harvest-history"];
    ids.forEach(key=>{if(document.getElementById(key))return;const el=document.createElement(key==="harvest-submit"?"button":key==="new-total"||key==="harvest-code"?"input":"div");el.id=key;if(key==="harvest-submit"){el.type="submit";el.textContent="Enregistrer"}if(key==="new-total")el.type="number";if(key==="harvest-code")el.type="password";support.append(el)});
-   if(!document.getElementById("harvest-form")){const form=document.createElement("form");form.id="harvest-form";form.append(support);root.append(form)}else root.append(support);
+   if(!document.getElementById("harvest-form")){const form=document.createElement("form");form.id="harvest-form";form.hidden=true;form.append(support);root.append(form)}else root.append(support);
   }
   if(blocks.some(b=>b.type==="classTracker"))import("./boites-noel.js");
   if(blocks.some(b=>["harvestCounter","harvestUpdate","harvestHistory"].includes(b.type)))import("./boites-noel-recolte.js");
