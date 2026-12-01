@@ -1,13 +1,6 @@
-import { app, ref, get } from "../js/firebase.js";
-import { getDatabase } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
-import { getAuth, signInWithCustomToken, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js";
+import { connectFirebase, ref, get, set, push } from "../js/firebase.js";
 
 const $ = id => document.getElementById(id);
-const auth = getAuth(app);
-const database = getDatabase(app);
-const functions = getFunctions(app, "europe-west1");
-const call = name => httpsCallable(functions, name);
 let db = null, documents = [], projects = [], editingId = null, editingPage = null, featuredProjectId = "", blocks = [];
 const icons = ["gift","leaf","calendar","sprout","recycle","globe","water","sun","wind","tree","flower","bike","school","heart","hands","book","bottle","trash","food","community","seed"];
 const templates = [
@@ -19,18 +12,21 @@ const templates = [
  ["event","Événement et calendrier","Les dates clés, le lieu et les informations pratiques."],
  ["campaign","Campagne de sensibilisation","Une campagne avec messages, actions et ressources."]
 ];
-const templateSelect = $("project-template");
-templateSelect.innerHTML = templates.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");
+$("project-template").innerHTML = templates.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");
 $("project-icon").innerHTML = icons.map(i=>`<option value="${i}">${i}</option>`).join("");
 function status(id,message,error=false){const el=$(id);el.textContent=message;el.classList.toggle("error",error)}
 function showWorkspace(){ $("login-card").hidden=true;$("workspace").hidden=false; }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function loadData(){
- db=database;
+ db = await connectFirebase();
  const [docSnap,projectSnap]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects"))]);
- if(!docSnap.exists()||!projectSnap.exists()){
-   const [docFallback,projectFallback]=await Promise.all([fetch("../documents/documents.json").then(r=>r.json()),fetch("../data/projects.json").then(r=>r.json())]);
-   await call("initializeAdminCatalog")({documents:docFallback,projects:projectFallback});
+ if(!docSnap.exists()){
+   const fallback=await fetch("../documents/documents.json").then(r=>{if(!r.ok)throw new Error("Impossible de charger le catalogue de documents.");return r.json()});
+   await set(ref(db,"siteContent/documents"),fallback);
+ }
+ if(!projectSnap.exists()){
+   const fallback=await fetch("../data/projects.json").then(r=>{if(!r.ok)throw new Error("Impossible de charger le catalogue de projets.");return r.json()});
+   await set(ref(db,"siteContent/projects"),fallback);
  }
  const [d,p]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects"))]);
  documents=d.val()||[];const projectData=p.val()||{};
@@ -39,22 +35,25 @@ async function loadData(){
  renderDocuments();renderProjects();
 }
 $("login-form").addEventListener("submit",async e=>{
- e.preventDefault();const button=$("login-submit");button.disabled=true;status("login-status","Vérification sécurisée…");
+ e.preventDefault();const button=$("login-submit");button.disabled=true;status("login-status","Vérification du mot de passe…");
  try{
-  const result=await call("verifyAdminPassword")({password:$("admin-password").value});
-  await signInWithCustomToken(auth,result.data.token);
+  db = await connectFirebase();
+  const snap = await get(ref(db,"motDePasseAdmin"));
+  const expected = snap.exists() ? String(snap.val()).trim() : "";
+  const entered = $("admin-password").value.trim();
+  if(!expected || entered !== expected) throw new Error("Mot de passe incorrect.");
   await loadData();showWorkspace();status("login-status","");
- }catch(err){console.error(err);status("login-status",err.code==="functions/unauthenticated"?"Mot de passe incorrect.":err.message||"Connexion impossible.",true)}
+ }catch(err){console.error(err);status("login-status",err.message||"Connexion impossible.",true)}
  finally{button.disabled=false;$("admin-password").value=""}
 });
-$("logout").addEventListener("click",async()=>{await signOut(auth);$("workspace").hidden=true;$("login-card").hidden=false;status("login-status","Session fermée.")});
+$("logout").addEventListener("click",()=>{$("workspace").hidden=true;$("login-card").hidden=false;status("login-status","Session fermée.")});
 document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===button));
  ["announcements","documents","projects"].forEach(name=>$("panel-"+name).hidden=name!==button.dataset.tab);
 }));
 $("announcement-form").addEventListener("submit",async e=>{
  e.preventDefault();const button=e.submitter;button.disabled=true;status("announcement-status","Publication…");
- try{await call("publishAdminAnnouncement")({title:$("announcement-title").value.trim(),author:$("announcement-author").value.trim(),text:$("announcement-text").value.trim()});e.target.reset();status("announcement-status","Annonce publiée avec succès.")}
+ try{await push(ref(db,"announcements"),{title:$("announcement-title").value.trim(),author:$("announcement-author").value.trim(),text:$("announcement-text").value.trim(),createdAt:Date.now()});e.target.reset();status("announcement-status","Annonce publiée avec succès.")}
  catch(err){status("announcement-status",err.message||"Publication impossible.",true)}finally{button.disabled=false}
 });
 function renderDocuments(){
@@ -73,7 +72,7 @@ function editDocument(i){
  if(i<documents.length)documents[i]=value;else documents.push(value);renderDocuments();saveDocuments();
 }
 $("add-document").addEventListener("click",()=>editDocument(documents.length));
-async function saveDocuments(){status("documents-status","Enregistrement dans Firebase…");try{await call("saveAdminDocuments")({documents});status("documents-status","Informations des documents enregistrées.")}catch(e){status("documents-status",e.message,true)}}
+async function saveDocuments(){status("documents-status","Enregistrement dans Firebase…");try{await set(ref(db,"siteContent/documents"),documents);status("documents-status","Informations des documents enregistrées.")}catch(e){status("documents-status",e.message,true)}}
 function renderProjects(){
  const list=$("projects-list");if(!projects.length){list.innerHTML='<p class="empty">Aucun projet.</p>';return}
  list.innerHTML=projects.map(p=>`<article class="item-row"><div><strong>${escapeHtml(p.title)}</strong><small>${escapeHtml(p.shortDescription||p.description||"")} · ${escapeHtml(p.template||"Modèle non précisé")}</small></div><div class="item-actions"><button data-edit-project="${escapeHtml(p.id)}">Modifier</button></div></article>`).join("");
@@ -109,6 +108,6 @@ $("project-form").addEventListener("submit",async e=>{
  const p={id,title,shortDescription:$("project-short").value.trim(),description:$("project-description").value.trim(),icon:$("project-icon").value,visibleFrom:$("project-visible").value,status:$("project-status").value.trim(),dates:$("project-dates").value.trim(),page:editingPage||"projet.html",template:$("project-template").value,progressSource:$("project-progress-source").value.trim(),banner:{enabled:$("project-banner-enabled").checked,title:$("banner-title").value,subtitle:$("banner-subtitle").value,dates:$("banner-dates").value,motion:$("banner-motion").checked,emojis:$("banner-emojis").value.trim().split(/\s+/).filter(Boolean)},blocks};
  if(!editingId&&projects.some(x=>x.id===id)){status("project-status-message","Un projet utilise déjà cet identifiant.",true);return}
  const index=projects.findIndex(x=>x.id===id);if(index>=0)projects[index]=p;else projects.push(p);
- try{await call("saveAdminProjects")({projects,featuredProjectId});renderProjects();$("project-editor").hidden=true;status("project-status-message","Projet enregistré dans Firebase.")}catch(err){status("project-status-message",err.message,true)}
+ try{await set(ref(db,"siteContent/projects"),{featuredProjectId,projects});renderProjects();$("project-editor").hidden=true;status("project-status-message","Projet enregistré dans Firebase.")}catch(err){status("project-status-message",err.message,true)}
 });
-$("delete-project").addEventListener("click",async()=>{if(!editingId||!confirm("Supprimer définitivement ce projet ?"))return;projects=projects.filter(p=>p.id!==editingId);if(featuredProjectId===editingId)featuredProjectId=projects[0]?.id||"";try{await call("saveAdminProjects")({projects,featuredProjectId});renderProjects();$("project-editor").hidden=true}catch(e){status("project-status-message",e.message,true)}});
+$("delete-project").addEventListener("click",async()=>{if(!editingId||!confirm("Supprimer définitivement ce projet ?"))return;projects=projects.filter(p=>p.id!==editingId);if(featuredProjectId===editingId)featuredProjectId=projects[0]?.id||"";try{await set(ref(db,"siteContent/projects"),{featuredProjectId,projects});renderProjects();$("project-editor").hidden=true}catch(e){status("project-status-message",e.message,true)}});
