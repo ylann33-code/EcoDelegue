@@ -36,10 +36,10 @@
         <div id="projects-list" class="items-list"></div>
         <section id="project-editor" class="builder" hidden aria-label="Constructeur de page">
           <div class="builder-top">
-            <div class="builder-title"><span class="builder-mark">✦</span><div><small>CONSTRUCTEUR DE PAGE</small><h2 id="project-editor-title">Nouveau projet</h2></div></div>
+            <div class="builder-title"><span class="builder-mark">✦</span><div><small>CONSTRUCTEUR DE PAGE</small><h2 id="project-editor-title">Nouveau projet</h2><p class="builder-subtitle">Ajoute des éléments, clique dessus pour les modifier, puis enregistre.</p></div></div>
             <div class="builder-actions"><span id="builder-save-status" class="status" role="status"></span><button class="quiet" id="close-project-editor" type="button">Fermer</button><button class="primary" id="save-project" type="button">Enregistrer</button></div>
           </div>
-          <div class="builder-meta">
+          <details class="builder-settings"><summary>Informations générales du projet</summary><div class="builder-meta">
             <label>Nom du projet<input id="project-title" maxlength="120" required></label>
             <label>Résumé pour la carte du site<input id="project-short" maxlength="180"></label>
             <label class="meta-description">Description du projet<textarea id="project-description" maxlength="1000" rows="2"></textarea></label>
@@ -47,49 +47,74 @@
             <label>Statut<input id="project-status" maxlength="60" placeholder="ACTION EN COURS"></label>
             <label>Dates affichées<input id="project-dates" maxlength="100" placeholder="Du 1er au 15 mai"></label>
             <label>Date d’apparition<input id="project-visible" type="date"></label>
-            <label>Source de progression<input id="project-progress-source" placeholder="boitesNoel (si nécessaire)"></label>
-          </div>
+            <label>Source de progression historique<input id="project-progress-source" placeholder="À laisser vide sauf ancien projet"></label>
+          </div></details>
           <div class="builder-layout">
             <aside class="builder-sidebar left-sidebar">
-              <div class="sidebar-heading"><strong>Ajouter un élément</strong><small>Glisse un bloc dans la page ou clique dessus.</small></div>
-              <div class="tool-group"><span>STRUCTURE</span><button draggable="true" data-tool="heading"><b>H</b><span><strong>Titre de section</strong><small>Un titre pour organiser</small></span></button><button draggable="true" data-tool="text"><b>¶</b><span><strong>Texte</strong><small>Un paragraphe</small></span></button><button draggable="true" data-tool="divider"><b>―</b><span><strong>Séparateur</strong><small>Une ligne discrète</small></span></button><button draggable="true" data-tool="notice"><b>i</b><span><strong>Encadré info</strong><small>Une information importante</small></span></button></div>
-              <div class="tool-group"><span>CONTENU</span><button draggable="true" data-tool="image"><b>▧</b><span><strong>Image</strong><small>Une image du site ou URL</small></span></button><button draggable="true" data-tool="gallery"><b>▦</b><span><strong>Galerie</strong><small>Plusieurs images</small></span></button><button draggable="true" data-tool="button"><b>↗</b><span><strong>Bouton / lien</strong><small>Un lien vers une ressource</small></span></button></div>
-              <div class="tool-group"><span>INTERACTIF</span><button draggable="true" data-tool="todo"><b>☑</b><span><strong>Liste de tâches</strong><small>Des lignes modifiables</small></span></button><button draggable="true" data-tool="timeline"><b>◷</b><span><strong>Frise chronologique</strong><small>Dates et étapes</small></span></button><button draggable="true" data-tool="counter"><b>↗</b><span><strong>Compteur</strong><small>Un objectif et une valeur</small></span></button><button draggable="true" data-tool="classTracker"><b>✓</b><span><strong>Suivi des classes</strong><small>Conserve le suivi de Noël</small></span></button><button draggable="true" data-tool="harvestCounter"><b>🎁</b><span><strong>Compteur de récolte</strong><small>Compteur Noël en direct</small></span></button><button draggable="true" data-tool="harvestUpdate"><b>＋</b><span><strong>Mise à jour récolte</strong><small>Formulaire sécurisé existant</small></span></button><button draggable="true" data-tool="harvestHistory"><b>↻</b><span><strong>Historique récolte</strong><small>Historique en direct</small></span></button></div>
+              <div class="sidebar-heading"><strong>Ajouter à la page</strong><small>Choisis un élément. Il sera ajouté à l’aperçu.</small></div>
+              <details class="tool-accordion" open><summary>Structure</summary><div class="tool-group">
+                <button data-tool="heading" type="button"><b>H</b><span><strong>Titre de section</strong><small>Un titre et son introduction</small></span></button>
+                <button data-tool="text" type="button"><b>¶</b><span><strong>Texte</strong><small>Un paragraphe</small></span></button>
+                <button data-tool="notice" type="button"><b>i</b><span><strong>Encadré d’information</strong><small>Un message important</small></span></button>
+                <button data-tool="divider" type="button"><b>―</b><span><strong>Séparateur</strong><small>Une ligne discrète</small></span></button>
+              </div></details>
+              <details class="tool-accordion"><summary>Images et liens</summary><div class="tool-group">
+                <button data-tool="image" type="button"><b>▧</b><span><strong>Image</strong><small>Une image du site ou une URL</small></span></button>
+                <button data-tool="gallery" type="button"><b>▦</b><span><strong>Galerie</strong><small>Plusieurs images</small></span></button>
+                <button data-tool="buttonGroup" type="button"><b>↗</b><span><strong>Groupe de boutons</strong><small>Un ou plusieurs liens alignés</small></span></button>
+              </div></details>
+              <details class="tool-accordion"><summary>Éléments interactifs</summary><div class="tool-group">
+                <button data-tool="todo" type="button"><b>☑</b><span><strong>Liste à cocher</strong><small>Cases enregistrées et progression</small></span></button>
+                <button data-tool="timeline" type="button"><b>◷</b><span><strong>Frise chronologique</strong><small>Dates et étapes</small></span></button>
+                <button data-tool="liveCounter" type="button"><b>↗</b><span><strong>Compteur modifiable</strong><small>Mise à jour avec code à 3 chiffres</small></span></button>
+                <button data-tool="counter" type="button"><b>#</b><span><strong>Compteur simple</strong><small>Valeur et objectif fixes</small></span></button>
+                <button data-tool="classTracker" type="button"><b>✓</b><span><strong>Suivi des classes de Noël</strong><small>Réutiliser le suivi existant</small></span></button>
+                <button data-tool="harvestCounter" type="button"><b>🎁</b><span><strong>Compteur Noël en direct</strong><small>Conserve les données existantes</small></span></button>
+                <button data-tool="harvestUpdate" type="button"><b>＋</b><span><strong>Formulaire Noël</strong><small>Code et règles existants</small></span></button>
+                <button data-tool="harvestHistory" type="button"><b>↻</b><span><strong>Historique Noël</strong><small>Historique existant</small></span></button>
+              </div></details>
+              <details class="tool-accordion"><summary>Personnalisation avancée</summary><div class="tool-group">
+                <button data-tool="customHtml" type="button"><b>&lt;/&gt;</b><span><strong>Zone HTML personnalisée</strong><small>Intègre ton propre code HTML</small></span></button>
+              </div></details>
             </aside>
             <section class="builder-canvas-wrap">
               <div class="canvas-toolbar"><span><i></i> APERÇU DE LA PAGE</span><label>Affichage<select id="preview-width"><option value="desktop">Ordinateur</option><option value="mobile">Mobile</option></select></label></div>
-              <div id="builder-canvas" class="builder-canvas" aria-label="Aperçu modifiable de la page">
-                <div id="preview-banner" class="preview-banner"></div>
+              <div id="builder-canvas" class="builder-canvas" aria-label="Aperçu de la page">
                 <div id="preview-blocks" class="preview-blocks"></div>
                 <button id="canvas-drop-end" class="canvas-drop-end" type="button">＋ Ajouter un élément en bas</button>
               </div>
-              <p class="canvas-hint">Astuce : sélectionne un élément pour le modifier. Tu peux aussi le déplacer en le faisant glisser.</p>
+              <p class="canvas-hint">Astuce : sélectionne un élément pour afficher ses réglages à droite. Les flèches permettent de le déplacer.</p>
             </section>
             <aside class="builder-sidebar right-sidebar">
-              <div class="sidebar-heading"><strong>Paramètres</strong><small>Personnalise la bannière et l’élément sélectionné.</small></div>
+              <div class="sidebar-heading"><strong>Personnaliser</strong><small>Les réglages apparaissent selon l’élément sélectionné.</small></div>
               <section class="inspector-section">
-                <div class="inspector-title"><strong>Bannière du projet</strong><label class="switch"><input id="project-banner-enabled" type="checkbox" checked><span></span></label></div>
-                <div id="banner-settings" class="inspector-fields">
-                  <label>Titre de la bannière<input id="banner-title" maxlength="120"></label>
-                  <label>Description<input id="banner-subtitle" maxlength="220"></label>
-                  <label>Dates / petit texte<input id="banner-dates" maxlength="120"></label>
-                  <label class="inline-check"><input id="banner-motion" type="checkbox"> Emojis animés</label>
-                  <label>Emojis (séparés par des espaces)<input id="banner-emojis" value="🎁 🎄 ✨ ⭐"></label>
-                </div>
-              </section>
-              <section class="inspector-section" id="block-inspector">
                 <div class="inspector-title"><strong>Élément sélectionné</strong><button id="delete-selected-block" class="text-danger" type="button" disabled>Supprimer</button></div>
-                <div id="inspector-fields" class="inspector-fields"><p class="inspector-empty">Clique sur un bloc dans l’aperçu pour afficher ses réglages.</p></div>
+                <div id="inspector-fields" class="inspector-fields"><p class="inspector-empty">Clique sur un élément dans l’aperçu.</p></div>
                 <div class="block-order-actions"><button id="move-block-up" type="button" disabled>↑ Monter</button><button id="move-block-down" type="button" disabled>↓ Descendre</button></div>
               </section>
-              <section class="inspector-section">
-                <strong>Modèles de page</strong>
-                <p class="inspector-note">Chaque modèle ajoute de vrais blocs visibles et modifiables.</p>
-                <label>Choisir un modèle<select id="project-template"></select></label>
+              <details class="inspector-section"><summary>Bannière de l’accueil</summary>
+                <p class="inspector-note">Cette bannière apparaît sur la page d’accueil du tableau de bord, pas dans la page du projet.</p>
+                <label class="inline-check"><input id="project-banner-enabled" type="checkbox"> Afficher cette bannière sur l’accueil</label>
+                <div id="banner-settings" class="inspector-fields" hidden>
+                  <label>Titre<input id="banner-title" maxlength="120"></label>
+                  <label>Description<input id="banner-subtitle" maxlength="220"></label>
+                  <label>Dates / petit texte<input id="banner-dates" maxlength="120"></label>
+                  <label class="inline-check"><input id="banner-motion" type="checkbox"> Emojis qui tombent</label>
+                  <label>Émojis (séparés par des espaces)<input id="banner-emojis" value="🎁 🎄 ✨ ⭐"></label>
+                </div>
+              </details>
+              <details class="inspector-section"><summary>Badge de progression sur l’accueil</summary>
+                <p class="inspector-note">Les listes à cocher et les compteurs peuvent alimenter automatiquement la progression affichée sur la bannière.</p>
+                <label class="inline-check"><input id="badge-enabled" type="checkbox"> Afficher une progression</label>
+                <label>Élément à suivre<select id="badge-source"><option value="">Détection automatique</option></select></label>
+                <p id="badge-help" class="inspector-note">Ajoute une liste à cocher ou un compteur pour activer cette option.</p>
+              </details>
+              <details class="inspector-section"><summary>Modèles et projets existants</summary>
+                <label>Modèle<select id="project-template"></select></label>
                 <button id="apply-template" class="template-apply" type="button">Appliquer le modèle</button>
-                <label>Charger la page d’un projet existant<select id="load-project-template"><option value="">Choisir un projet…</option></select></label>
-                <button id="load-existing-project" class="template-apply secondary" type="button">Charger cette page</button>
-              </section>
+                <label>Charger un projet existant<select id="load-project-template"><option value="">Choisir un projet…</option></select></label>
+                <button id="load-existing-project" class="template-apply secondary" type="button">Charger comme base</button>
+              </details>
             </aside>
           </div>
           <div class="builder-bottom"><span>Les changements sont enregistrés dans Firebase.</span><button class="danger" id="delete-project" type="button" hidden>Supprimer ce projet</button><button class="primary" id="save-project-bottom" type="button">Enregistrer le projet</button></div>
