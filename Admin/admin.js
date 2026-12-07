@@ -123,8 +123,8 @@ function renderPreview(){
  if(b.type==="heading")return "<article "+a+"><h2>"+escapeHtml(b.title||"Titre de section")+"</h2><p>"+escapeHtml(b.text||"")+"</p></article>";
  if(b.type==="text")return "<article "+a+"><p>"+escapeHtml(b.text||"").replace(/\n/g,"<br>")+"</p></article>";
  if(b.type==="notice")return "<article "+a+"><strong>ⓘ "+escapeHtml(b.title||"Information")+"</strong><p>"+escapeHtml(b.text||"")+"</p></article>";
- if(b.type==="image")return "<article "+a+"><img class='preview-image' src='"+escapeHtml(b.src||"")+"' alt='"+escapeHtml(b.alt||"")+"' onerror='this.style.display=\"none\"'><small>"+escapeHtml(b.src||"Adresse de l’image à renseigner")+"</small></article>";
- if(b.type==="gallery")return "<article "+a+"><h3>Galerie</h3>"+(b.images||[]).map(src=>"<p>▧ "+escapeHtml(src)+"</p>").join("")+"</article>";
+ if(b.type==="image")return "<article "+a+"><h3>"+escapeHtml(b.title||"")+"</h3><img class='preview-image' src='"+escapeHtml(b.src||"")+"' alt='"+escapeHtml(b.alt||"")+"' onerror='this.style.display=\"none\"'><small>"+escapeHtml(b.src||"Adresse de l’image à renseigner")+"</small></article>";
+ if(b.type==="gallery")return "<article "+a+"><h3>"+escapeHtml(b.title||"Galerie")+"</h3>"+(b.images||[]).map(src=>"<p>▧ "+escapeHtml(src)+"</p>").join("")+"</article>";
  if(b.type==="button")return "<article "+a+" style='text-align:center'><span class='preview-button'>"+escapeHtml(b.label||"En savoir plus")+" ↗</span></article>";
  if(b.type==="todo")return "<article "+a+"><h3>"+escapeHtml(b.title||"Liste à cocher")+"</h3>"+(b.items||[]).map(x=>"<p>☐ "+escapeHtml(x)+"</p>").join("")+"<small>Cases interactives · progression enregistrée</small></article>";
  if(b.type==="customHtml"){const safe=String(b.html||"").replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,"").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,"");const height=Math.max(80,Math.min(800,Number(b.height)||240));return "<article "+a+"><iframe title='Aperçu HTML' sandbox='' style='width:"+escapeHtml(b.width||"100%")+";height:"+height+"px;border:0' srcdoc='"+escapeHtml(safe)+"'></iframe></article>";}
@@ -144,7 +144,7 @@ function renderInspector(){
  const box=$("inspector-fields"),b=blocks[selected];$("delete-selected-block").disabled=!b;$("move-block-up").disabled=!b||selected<=0;$("move-block-down").disabled=!b||selected>=blocks.length-1;
  if(!b){box.innerHTML='<p class="inspector-empty">Sélectionne un bloc dans l’aperçu.</p>';return}
  let html="",field=(label,key,val)=>'<label>'+label+'<input data-prop="'+key+'" value="'+escapeHtml(val??"")+'"></label>';
- if(["heading","notice","counter","todo","timeline","classTracker","harvestCounter","harvestUpdate","harvestHistory"].includes(b.type))html+=field("Titre","title",b.title||"");
+ if(["heading","notice","counter","liveCounter","todo","timeline","classTracker","harvestCounter","harvestUpdate","harvestHistory","gallery","image","buttonGroup"].includes(b.type))html+=field("Titre","title",b.title||"");
  if(["heading","notice"].includes(b.type))html+='<label>Description / contenu<textarea data-prop="text" rows="4">'+escapeHtml(b.text||"")+'</textarea></label>';
  if(b.type==="text")html+='<label>Texte<textarea data-prop="text" rows="7">'+escapeHtml(b.text||"")+'</textarea></label>';
  if(b.type==="image")html+=field("Adresse de l’image","src",b.src||"")+field("Texte alternatif","alt",b.alt||"");
@@ -160,7 +160,7 @@ function renderInspector(){
  if(["harvestCounter","harvestUpdate","harvestHistory"].includes(b.type))html+='<p class="inspector-note">Réutilise le compteur, le formulaire et l’historique Firebase existants. Aucune donnée n’est réinitialisée.</p>';
  if(b.type==="divider")html='<p class="inspector-note">Séparateur visuel entre deux sections.</p>';
  box.innerHTML=html||'<p class="inspector-note">Aucun réglage supplémentaire.</p>';
- box.querySelectorAll("[data-prop]").forEach(el=>{el.value=b[el.dataset.prop]??el.value;el.addEventListener("input",()=>{b[el.dataset.prop]=el.value;renderPreview()})});
+ box.querySelectorAll("[data-prop]").forEach(el=>{el.value=b[el.dataset.prop]??el.value;const update=()=>{b[el.dataset.prop]=el.value;renderPreview()};el.addEventListener("input",update);el.addEventListener("change",update)});
  const buttonLines=box.querySelector("[data-buttons]");if(buttonLines)buttonLines.addEventListener("input",()=>{b.buttons=buttonLines.value.split("\n").filter(Boolean).map(line=>{const x=line.split("|");return {label:(x[0]||"Bouton").trim(),url:(x.slice(1).join("|")||"https://").trim()}});renderPreview()});
  box.querySelector("[data-add-button]")?.addEventListener("click",()=>{b.buttons=b.buttons||[];b.buttons.push({label:"Nouveau bouton",url:"https://"});renderBuilder()});
  box.querySelectorAll("[data-list]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.list]=el.value.split("\n").map(x=>x.trim()).filter(Boolean);renderPreview()}));
