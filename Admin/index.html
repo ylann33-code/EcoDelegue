@@ -39,7 +39,7 @@
             <div class="builder-title"><span class="builder-mark">✦</span><div><small>CONSTRUCTEUR DE PAGE</small><h2 id="project-editor-title">Nouveau projet</h2><p class="builder-subtitle">Ajoute des éléments, clique dessus pour les modifier, puis enregistre.</p></div></div>
             <div class="builder-actions"><span id="builder-save-status" class="status" role="status"></span><button class="quiet" id="close-project-editor" type="button">Fermer</button><button class="primary" id="save-project" type="button">Enregistrer</button></div>
           </div>
-          <details class="builder-settings"><summary>Informations générales du projet</summary><div class="builder-meta">
+          <details class="builder-settings" open><summary>Informations générales du projet</summary><div class="builder-meta">
             <label>Nom du projet<input id="project-title" maxlength="120" required></label>
             <label>Résumé pour la carte du site<input id="project-short" maxlength="180"></label>
             <label class="meta-description">Description du projet<textarea id="project-description" maxlength="1000" rows="2"></textarea></label>
@@ -80,6 +80,7 @@
             <section class="builder-canvas-wrap">
               <div class="canvas-toolbar"><span><i></i> APERÇU DE LA PAGE</span><label>Affichage<select id="preview-width"><option value="desktop">Ordinateur</option><option value="mobile">Mobile</option></select></label></div>
               <div id="builder-canvas" class="builder-canvas" aria-label="Aperçu de la page">
+                <div id="preview-banner" class="preview-banner home-banner-preview" hidden></div>
                 <div id="preview-blocks" class="preview-blocks"></div>
                 <button id="canvas-drop-end" class="canvas-drop-end" type="button">＋ Ajouter un élément en bas</button>
               </div>
@@ -102,7 +103,6 @@
                   <label class="inline-check"><input id="banner-motion" type="checkbox"> Emojis qui tombent</label>
                   <label>Émojis (séparés par des espaces)<input id="banner-emojis" value="🎁 🎄 ✨ ⭐"></label>
                 </div>
-                <div id="preview-banner" class="preview-banner home-banner-preview" hidden></div>
               </details>
               <details class="inspector-section"><summary>Badge de progression sur l’accueil</summary>
                 <p class="inspector-note">Les listes à cocher et les compteurs peuvent alimenter automatiquement la progression affichée sur la bannière.</p>
