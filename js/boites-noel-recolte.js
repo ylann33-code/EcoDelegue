@@ -42,9 +42,9 @@ function renderHistory() {
       date.textContent = entry.updatedAt ? frenchDate(entry.updatedAt) : "Date inconnue";
       const details = document.createElement("div");
       const total = document.createElement("strong");
-      total.textContent = Number(entry.total || 0).toLocaleString("fr-FR") + " boîtes au total";
+      total.textContent = "Total après cette mise à jour : " + Number(entry.total || 0).toLocaleString("fr-FR") + " boîtes";
       const change = document.createElement("small");
-      change.textContent = "+" + Number(entry.added || 0).toLocaleString("fr-FR") + " boîte(s) ajoutée(s)";
+      change.textContent = "Ajout lors de cette mise à jour : +" + Number(entry.added || 0).toLocaleString("fr-FR") + " boîte(s)";
       details.append(total, change);
       row.append(date, details);
       table.append(row);
@@ -62,6 +62,10 @@ function renderHistory() {
   $("today-added").textContent = (dailyTotals[todayKey] || 0).toLocaleString("fr-FR");
   const best = Object.values(dailyTotals).reduce((max, value) => Math.max(max, value), 0);
   $("best-day").textContent = best.toLocaleString("fr-FR");
+  const todayLabel=document.querySelector('[data-harvest-stat="today"]');
+  const bestLabel=document.querySelector('[data-harvest-stat="best"]');
+  if(todayLabel)todayLabel.textContent="Nombre de boîtes ajoutées aujourd’hui";
+  if(bestLabel)bestLabel.textContent="Record du nombre de boîtes ajoutées en une journée";
 }
 
 function renderTotal(data) {
