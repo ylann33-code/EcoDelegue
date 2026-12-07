@@ -7,6 +7,41 @@
 @media(max-width:720px){.projects-panel{padding:14px}.builder-top{align-items:flex-start;flex-direction:column}.builder-actions{width:100%;justify-content:flex-end;flex-wrap:wrap}.builder-meta{grid-template-columns:1fr}.builder-meta .meta-description{grid-column:auto}.builder-layout{display:flex;flex-direction:column}.left-sidebar{border-right:0;border-bottom:1px solid #dce7df}.tool-group{display:inline-block;vertical-align:top;width:48%;margin:8px 1%}.tool-group button{padding:6px 3px}.tool-group button>b{width:27px;height:27px;flex-basis:27px}.builder-canvas-wrap{padding:12px 8px}.right-sidebar{display:block}.inspector-section{border-top:1px solid #e8eee9}.builder-bottom{flex-wrap:wrap}.builder-bottom>span{width:100%}.builder-bottom button{flex:1}.preview-banner{padding:22px 18px}.preview-banner h1{font-size:21px}}
 
 /* Constructeur allégé : réglages repliables et navigation progressive */
-.builder-subtitle{margin:5px 0 0;color:#7a8a80;font-size:11px}.builder-settings{background:#fff;border-bottom:1px solid #e3ebe5}.builder-settings>summary,.tool-accordion>summary,.inspector-section>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:#315d42;padding:13px 16px}.builder-settings>summary::-webkit-details-marker,.tool-accordion>summary::-webkit-details-marker,.inspector-section>summary::-webkit-details-marker{display:none}.builder-settings>summary:after,.tool-accordion>summary:after,.inspector-section>summary:after{content:"＋";float:right;color:#39834d}.builder-settings[open]>summary:after,.tool-accordion[open]>summary:after,.inspector-section[open]>summary:after{content:"−"}.builder-settings .builder-meta{padding-top:0;border:0}.tool-accordion{border-bottom:1px solid #edf1ed}.tool-accordion>summary{padding:11px 5px}.tool-accordion .tool-group{margin:0 0 10px}.tool-accordion:not([open]) .tool-group{display:none}.right-sidebar .inspector-section>summary{padding:11px 0;border-top:1px solid #e8eee9}.right-sidebar .inspector-section>p{margin:4px 0 10px}.right-sidebar .inspector-section[open]{padding-bottom:12px}.right-sidebar .inspector-section:not([open])>*:not(summary){display:none}.right-sidebar .inspector-section:first-of-type{border-top:0}.custom-html-preview{min-height:80px;padding:12px;background:#f6faf6;border:1px dashed #9bb9a2;border-radius:8px;font-size:11px;color:#62766a}.preview-block iframe{max-width:100%;background:#fff;border-radius:8px}.builder-layout{grid-template-columns:220px minmax(300px,1fr) 250px}.left-sidebar .tool-group button{padding:7px 5px}.left-sidebar .tool-group button>b{width:29px;height:29px;flex-basis:29px}.builder-meta label{font-size:11px}
+.builder-subtitle{margin:5px 0 0;color:#7a8a80;font-size:11px}.builder-settings{background:#fff;border-bottom:1px solid #e3ebe5}.builder-settings>summary,.tool-accordion>summary,.inspector-section>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:#315d42;padding:13px 16px}.builder-settings>summary::-webkit-details-marker,.tool-accordion>summary::-webkit-details-marker,.inspector-section>summary::-webkit-details-marker{display:none}.builder-settings>summary:after,.tool-accordion>summary:after,.inspector-section>summary:after{content:"＋";float:right;color:#39834d}.builder-settings[open]>summary:after,.tool-accordion[open]>summary:after,.inspector-section[open]>summary:after{content:"−"}.builder-settings .builder-meta{padding-top:0;border:0}.tool-accordion{border-bottom:1px solid #edf1ed}.tool-accordion>summary{padding:11px 5px}.tool-accordion .tool-group{margin:0 0 10px}.tool-accordion:not([open]) .tool-group{display:none}.right-sidebar .inspector-section>summary{padding:11px 0;border-top:1px solid #e8eee9}.right-sidebar .inspector-section>p{margin:4px 0 10px}.right-sidebar .inspector-section[open]{padding-bottom:12px}.right-sidebar details.inspector-section:not([open])>*:not(summary){display:none}.right-sidebar .inspector-section:first-of-type{border-top:0}.custom-html-preview{min-height:80px;padding:12px;background:#f6faf6;border:1px dashed #9bb9a2;border-radius:8px;font-size:11px;color:#62766a}.preview-block iframe{max-width:100%;background:#fff;border-radius:8px}.builder-layout{grid-template-columns:220px minmax(300px,1fr) 250px}.left-sidebar .tool-group button{padding:7px 5px}.left-sidebar .tool-group button>b{width:29px;height:29px;flex-basis:29px}.builder-meta label{font-size:11px}
 @media(max-width:1150px){.builder-layout{grid-template-columns:190px minmax(280px,1fr)}}
 @media(max-width:720px){.builder-layout{display:flex}.builder-subtitle{display:none}.builder-settings .builder-meta{padding:12px}.tool-accordion>summary{padding:9px 5px}}
+
+
+/* Version bureau : espace de travail large et panneau de réglages toujours visible */
+@media(min-width:1100px){
+ .wrap{width:calc(100vw - 48px);max-width:1900px;margin:24px auto 36px}
+ .topbar{padding-left:28px;padding-right:28px}
+ .projects-panel{padding:24px}
+ .builder{width:100%;margin-top:20px;border-radius:14px}
+ .builder-top{padding:18px 26px}
+ .builder-layout{grid-template-columns:280px minmax(0,1fr) 370px;min-height:calc(100vh - 270px)}
+ .builder-sidebar{padding:22px 19px}
+ .builder-canvas-wrap{padding:22px 28px}
+ .builder-canvas{min-height:calc(100vh - 370px)}
+ .right-sidebar .inspector-section{padding:18px 0}
+ .inspector-title>strong,.sidebar-heading strong{font-size:15px}
+ .inspector-fields{gap:14px}
+ .inspector-fields label,.inspector-note,.inspector-empty{font-size:13px}
+ .inspector-fields input,.inspector-fields textarea,.inspector-section select{font-size:14px;padding:11px 12px}
+ .inspector-fields textarea{min-height:90px}
+ .tool-group button{padding:11px 9px}
+ .tool-group button strong{font-size:13px}
+ .tool-group button small{font-size:11px}
+ .tool-group button>b{width:38px;height:38px;flex-basis:38px}
+ .tool-accordion>summary{font-size:14px}
+ .preview-block{padding:20px 22px}
+ .preview-block h2,.preview-block h3{font-size:21px}
+ .preview-block p{font-size:15px}
+ .preview-banner{padding:38px 42px}
+ .preview-banner h1{font-size:32px}
+ .preview-banner p{font-size:16px}
+}
+@media(min-width:1600px){
+ .builder-layout{grid-template-columns:310px minmax(0,1fr) 410px}
+ .builder-canvas-wrap{padding:26px 40px}
+}
