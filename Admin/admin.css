@@ -45,3 +45,5 @@
  .builder-layout{grid-template-columns:310px minmax(0,1fr) 410px}
  .builder-canvas-wrap{padding:26px 40px}
 }
+
+.home-banner-preview{margin:0;border-radius:0;min-height:145px}.home-banner-preview .preview-banner-progress{margin-top:18px;max-width:390px}.home-banner-preview .preview-banner-progress strong{display:block;font:800 24px Manrope;color:white;margin-bottom:8px}.home-banner-preview .preview-banner-progress .track{height:12px;border-radius:20px;background:#002e22;overflow:hidden}.home-banner-preview .preview-banner-progress .track span{display:block;height:100%;background:linear-gradient(90deg,#73c83d,#b4e66c)}.home-banner-preview .preview-banner-progress small{display:block;margin-top:8px;font-size:12px;opacity:.9}.preview-banner[hidden]{display:none!important}
