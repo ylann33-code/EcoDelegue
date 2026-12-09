@@ -1,7 +1,7 @@
 import { connectFirebase, ref, get, set, push, runTransaction } from "../js/firebase.js";
 
 const $ = id => document.getElementById(id);
-let db = null, documents = [], projects = [], editingId = null, editingPage = null, featuredProjectId = "", blocks = [];
+let db = null, documents = [], projects = [], editingId = null, editingPage = null, featuredProjectId = "", blocks = [], otherInfoBlocks = [], selectedOtherInfo = -1;
 const icons = ["gift","leaf","calendar","sprout","recycle","globe","water","sun","wind","tree","flower","bike","school","heart","hands","book","bottle","trash","food","community","seed"];
 const legacyTemplates = [
  ["counter","Compteur et historique","Un compteur collectif avec total, ajouts et historique."],
@@ -19,7 +19,7 @@ function showWorkspace(){ $("login-card").hidden=true;$("workspace").hidden=fals
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function loadData(){
  db = await connectFirebase();
- const [docSnap,projectSnap]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects"))]);
+ const [docSnap,projectSnap,otherInfoSnap,welcomeSnap,legacyWelcomeSnap]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects")),get(ref(db,"siteContent/otherInfo")),get(ref(db,"siteContent/homeWelcome")),get(ref(db,"dashboard/content"))]);
  if(!docSnap.exists()){
    const fallback=await fetch("../documents/documents.json").then(r=>{if(!r.ok)throw new Error("Impossible de charger le catalogue de documents.");return r.json()});
    await set(ref(db,"siteContent/documents"),fallback);
@@ -49,13 +49,56 @@ $("login-form").addEventListener("submit",async e=>{
 $("logout").addEventListener("click",()=>{$("workspace").hidden=true;$("login-card").hidden=false;status("login-status","Session fermée.")});
 document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===button));
- ["announcements","documents","projects"].forEach(name=>$("panel-"+name).hidden=name!==button.dataset.tab);
+ ["announcements","documents","projects","other-info","welcome"].forEach(name=>$("panel-"+name).hidden=name!==button.dataset.tab);
 }));
 $("announcement-form").addEventListener("submit",async e=>{
  e.preventDefault();const button=e.submitter;button.disabled=true;status("announcement-status","Publication…");
  try{await push(ref(db,"announcements"),{title:$("announcement-title").value.trim(),author:$("announcement-author").value.trim(),text:$("announcement-text").value.trim(),createdAt:Date.now()});e.target.reset();status("announcement-status","Annonce publiée avec succès.")}
  catch(err){status("announcement-status",err.message||"Publication impossible.",true)}finally{button.disabled=false}
 });
+
+const infoBlockLabels={heading:"Titre",text:"Texte",notice:"Encadré",link:"Lien",button:"Bouton",image:"Image",divider:"Séparateur"};
+function newInfoBlock(type){return ({heading:{type,title:"Nouveau titre"},text:{type,text:"Écris ton texte ici…"},notice:{type,title:"Information",text:"Ajoute une information utile."},link:{type,title:"Lien utile",url:"https://"},button:{type,label:"En savoir plus",url:"https://"},image:{type,src:"",alt:""},divider:{type}})[type]}
+function renderOtherInfo(){
+ const list=$("other-info-block-list");if(!list)return;
+ if(!otherInfoBlocks.length){list.innerHTML='<p class="empty">La section est vide. Ajoute un élément depuis la bibliothèque.</p>'}
+ else list.innerHTML=otherInfoBlocks.map((b,i)=>'<button type="button" class="info-block-chip'+(i===selectedOtherInfo?' selected':'')+'" data-info-index="'+i+'" draggable="true"><span>⠿</span><strong>'+escapeHtml(infoBlockLabels[b.type]||"Élément")+'</strong><small>'+escapeHtml(b.title||b.text||b.label||b.url||"Bloc sans titre").slice(0,65)+'</small></button>').join("");
+ list.querySelectorAll("[data-info-index]").forEach(el=>{
+  el.addEventListener("click",()=>{selectedOtherInfo=Number(el.dataset.infoIndex);renderOtherInfo()});
+  el.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/info-index",el.dataset.infoIndex);e.dataTransfer.effectAllowed="move";el.classList.add("dragging")});
+  el.addEventListener("dragend",()=>el.classList.remove("dragging"));
+  el.addEventListener("dragover",e=>e.preventDefault());
+  el.addEventListener("drop",e=>{e.preventDefault();const from=Number(e.dataTransfer.getData("text/info-index")),to=Number(el.dataset.infoIndex);if(Number.isInteger(from)&&from!==to&&from>=0){const [moved]=otherInfoBlocks.splice(from,1);otherInfoBlocks.splice(to,0,moved);selectedOtherInfo=to;renderOtherInfo()}});
+ });
+ renderOtherInfoInspector();
+}
+function renderOtherInfoInspector(){
+ const box=$("other-info-inspector"),b=otherInfoBlocks[selectedOtherInfo];
+ if(!b){box.innerHTML='<p class="empty">Sélectionne un élément à modifier.</p>';return}
+ const input=(label,key,value)=>'<label>'+label+'<input data-info-prop="'+key+'" value="'+escapeHtml(value||"")+'"></label>';
+ let html="";
+ if(["heading","notice","link","image"].includes(b.type))html+=input("Titre","title",b.title);
+ if(["heading","text","notice"].includes(b.type))html+='<label>Texte / description<textarea data-info-prop="text" rows="4">'+escapeHtml(b.text||"")+'</textarea></label>';
+ if(["link","button"].includes(b.type))html+=input(b.type==="button"?"Texte du bouton":"Texte du lien",b.type==="button"?"label":"title",b.type==="button"?b.label:b.title)+input("Adresse (https://…)","url",b.url);
+ if(b.type==="image")html+=input("Adresse de l’image","src",b.src)+input("Texte alternatif","alt",b.alt);
+ if(b.type==="divider")html='<p class="muted">Séparateur visuel entre deux informations.</p>';
+ html+='<button type="button" class="danger" id="remove-info-block">Supprimer cet élément</button>';
+ box.innerHTML=html;
+ box.querySelectorAll("[data-info-prop]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.infoProp]=el.value;const chip=$("other-info-block-list").querySelector('[data-info-index="'+selectedOtherInfo+'"] small');if(chip)chip.textContent=(b.title||b.text||b.label||b.url||"Bloc sans titre").slice(0,65)}));
+ $("remove-info-block").addEventListener("click",()=>{otherInfoBlocks.splice(selectedOtherInfo,1);selectedOtherInfo=Math.min(selectedOtherInfo,otherInfoBlocks.length-1);renderOtherInfo()});
+}
+document.querySelectorAll("[data-info-tool]").forEach(btn=>{
+ btn.addEventListener("click",()=>{otherInfoBlocks.push(newInfoBlock(btn.dataset.infoTool));selectedOtherInfo=otherInfoBlocks.length-1;renderOtherInfo()});
+ btn.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/info-type",btn.dataset.infoTool);e.dataTransfer.effectAllowed="copy"});
+});
+$("other-info-block-list").addEventListener("dragover",e=>e.preventDefault());
+$("other-info-block-list").addEventListener("drop",e=>{const type=e.dataTransfer.getData("text/info-type");if(!type)return;e.preventDefault();otherInfoBlocks.push(newInfoBlock(type));selectedOtherInfo=otherInfoBlocks.length-1;renderOtherInfo()});
+$("save-other-info").addEventListener("click",async()=>{const btn=$("save-other-info");btn.disabled=true;status("other-info-status","Enregistrement…");try{await set(ref(db,"siteContent/otherInfo"),{enabled:$("other-info-enabled").checked,blocks:otherInfoBlocks});status("other-info-status","Section « Autres infos » enregistrée.")}catch(e){status("other-info-status",e.message||"Enregistrement impossible.",true)}finally{btn.disabled=false}});
+const welcomeIcons={leaf:"🌿",sprout:"🌱",recycle:"♻️",globe:"🌍",water:"💧",sun:"☀️",tree:"🌳",flower:"🌼",heart:"💚"};
+function renderWelcomeIcon(){$("welcome-icon-preview").textContent=welcomeIcons[$("welcome-icon").value]||"🌿"}
+$("welcome-icon").addEventListener("change",renderWelcomeIcon);
+$("welcome-form").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;status("welcome-status","Enregistrement…");try{await set(ref(db,"siteContent/homeWelcome"),{title:$("welcome-title-input").value.trim(),text:$("welcome-text-input").value.trim(),icon:$("welcome-icon").value});status("welcome-status","Encart « Infos importantes » enregistré.")}catch(err){status("welcome-status",err.message||"Enregistrement impossible.",true)}finally{btn.disabled=false}});
+
 function renderDocuments(){
  const list=$("documents-list");if(!documents.length){list.innerHTML='<p class="empty">Aucun document.</p>';return}
  list.innerHTML=documents.map((d,i)=>`<article class="item-row"><div><strong>${escapeHtml(d.title)}</strong><small>${escapeHtml(d.date)} · ${escapeHtml(d.file)}</small></div><div class="item-actions"><button data-edit-doc="${i}">Modifier les données</button><button data-delete-doc="${i}" aria-label="Supprimer">Supprimer</button></div></article>`).join("");
