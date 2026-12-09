@@ -21,7 +21,7 @@
     <section id="workspace" hidden>
       <div class="welcome"><div><p class="eyebrow">TABLEAU DE BORD</p><h1>Centre d’administration</h1><p class="muted">Gère les annonces, les documents et construis les pages de tes projets.</p></div><button class="quiet" id="logout" type="button">Déconnexion</button></div>
       <nav class="tabs" aria-label="Sections d'administration">
-        <button class="tab active" data-tab="announcements">Annonces</button><button class="tab" data-tab="documents">Documents</button><button class="tab" data-tab="projects">Projets</button>
+        <button class="tab active" data-tab="announcements">Annonces</button><button class="tab" data-tab="documents">Documents</button><button class="tab" data-tab="projects">Projets</button><button class="tab" data-tab="other-info">Autres infos</button><button class="tab" data-tab="welcome">Infos importantes</button>
       </nav>
       <section class="panel" id="panel-announcements">
         <div class="panel-heading"><div><p class="eyebrow">COMMUNICATION</p><h2>Publier une annonce</h2><p class="muted">Aucun code de publication supplémentaire n’est nécessaire.</p></div></div>
@@ -30,6 +30,37 @@
       <section class="panel" id="panel-documents" hidden>
         <div class="panel-heading"><div><p class="eyebrow">BIBLIOTHÈQUE</p><h2>Documents du site</h2><p class="muted">Les fichiers restent hébergés dans GitHub. Ici, tu modifies leurs informations.</p></div><button class="primary" id="add-document" type="button">＋ Ajouter</button></div>
         <div id="documents-list" class="items-list"></div><p id="documents-status" class="status" role="status"></p>
+      </section>
+      <section class="panel" id="panel-other-info" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">CONTENU DE L’ACCUEIL</p><h2>Autres infos</h2><p class="muted">Compose la colonne « Autres infos » de la page d’accueil. Ajoute, modifie et réorganise les blocs par glisser-déposer.</p></div></div>
+        <label class="check"><input id="other-info-enabled" type="checkbox"> Afficher cette section sur l’accueil</label>
+        <div class="info-builder-grid">
+          <aside class="info-palette"><h3>Ajouter un élément</h3>
+            <button type="button" draggable="true" data-info-tool="heading">＋ Titre</button>
+            <button type="button" draggable="true" data-info-tool="text">＋ Texte</button>
+            <button type="button" draggable="true" data-info-tool="notice">＋ Encadré d’information</button>
+            <button type="button" draggable="true" data-info-tool="link">＋ Lien</button>
+            <button type="button" draggable="true" data-info-tool="button">＋ Bouton</button>
+            <button type="button" draggable="true" data-info-tool="image">＋ Image</button>
+            <button type="button" draggable="true" data-info-tool="divider">＋ Séparateur</button>
+          </aside>
+          <div class="info-builder-main"><h3>Contenu de la section</h3><p class="muted">Clique sur un bloc pour le modifier. Fais glisser les blocs pour changer leur ordre.</p><div id="other-info-block-list" class="info-block-list"></div></div>
+          <aside class="info-inspector"><h3>Personnalisation</h3><div id="other-info-inspector"><p class="empty">Sélectionne un élément à modifier.</p></div></aside>
+        </div>
+        <div class="form-actions"><button class="primary" id="save-other-info" type="button">Enregistrer les autres infos</button><p id="other-info-status" class="status" role="status"></p></div>
+      </section>
+      <section class="panel" id="panel-welcome" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">ACCUEIL DU SITE</p><h2>Infos importantes</h2><p class="muted">Modifie le titre, le texte et la petite illustration de l’encart bleu sur la page d’accueil.</p></div></div>
+        <form id="welcome-form" class="form-grid">
+          <label class="wide">Titre<input id="welcome-title-input" maxlength="140" required></label>
+          <label class="wide">Texte descriptif<textarea id="welcome-text-input" maxlength="500" rows="4" required></textarea></label>
+          <label>Illustration de l’encart<select id="welcome-icon">
+            <option value="leaf">Feuille</option><option value="sprout">Jeune pousse</option><option value="recycle">Recyclage</option><option value="globe">Planète</option><option value="water">Goutte d’eau</option><option value="sun">Soleil</option><option value="tree">Arbre</option><option value="flower">Fleur</option><option value="heart">Cœur</option>
+          </select></label>
+          <div class="welcome-icon-preview"><span id="welcome-icon-preview">🌿</span><small>Aperçu de l’illustration</small></div>
+          <button class="primary" type="submit">Enregistrer les infos importantes</button>
+        </form>
+        <p id="welcome-status" class="status" role="status"></p>
       </section>
       <section class="panel projects-panel" id="panel-projects" hidden>
         <div class="panel-heading"><div><p class="eyebrow">CONTENU DU SITE</p><h2>Gestion des projets</h2><p class="muted">Ouvre un projet existant ou crée une page entièrement personnalisée.</p></div><button class="primary" id="add-project" type="button">＋ Nouveau projet</button></div>
