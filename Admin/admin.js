@@ -32,7 +32,14 @@ async function loadData(){
  documents=d.val()||[];const projectData=p.val()||{};
  projects=Array.isArray(projectData)?projectData:(projectData.projects||[]);
  featuredProjectId=projectData.featuredProjectId||projects[0]?.id||"";
- renderDocuments();renderProjects();
+ const otherData=otherInfoSnap.val()||{};
+ otherInfoBlocks=Array.isArray(otherData.blocks)?otherData.blocks:[];
+ $("other-info-enabled").checked=otherData.enabled===true;
+ const welcomeData=welcomeSnap.val()||{},legacyWelcome=legacyWelcomeSnap.val()||{};
+ $("welcome-title-input").value=welcomeData.title||legacyWelcome.welcomeTitle||"Bienvenue sur l’espace des éco-délégués !";
+ $("welcome-text-input").value=welcomeData.text||legacyWelcome.welcomeText||"Ici retrouvez les comptes rendus de réunions et infos pratiques telles que le calendrier...";
+ $("welcome-icon").value=welcomeData.icon||"leaf";renderWelcomeIcon();
+ renderDocuments();renderProjects();renderOtherInfo();
 }
 $("login-form").addEventListener("submit",async e=>{
  e.preventDefault();const button=$("login-submit");button.disabled=true;status("login-status","Vérification du mot de passe…");
