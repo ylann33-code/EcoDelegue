@@ -352,8 +352,9 @@ async function loadLatestDocument() {
 async function loadWelcomeContent() {
   try {
     const db=await connectFirebase();
-    onValue(ref(db,"siteContent/homeWelcome"),snapshot=>{
-      const data=snapshot.val()||{};
+    onValue(ref(db,"siteContent/homeWelcome"),async snapshot=>{
+      let data=snapshot.val()||{};
+      if(!snapshot.exists()){const legacy=await get(ref(db,"dashboard/content"));const old=legacy.val()||{};data={title:old.welcomeTitle,text:old.welcomeText,icon:"leaf"}}
       if($("welcome-title"))$("welcome-title").textContent=data.title||"Bienvenue sur l’espace des éco-délégués !";
       if($("welcome-text"))$("welcome-text").textContent=data.text||"Ici retrouvez les comptes rendus de réunions et infos pratiques telles que le calendrier...";
       const paths={leaf:'<path d="M20 4C10 4 4 8 4 15a5 5 0 0 0 5 5c7 0 11-7 11-16Z"/><path d="M3 21c4-6 8-9 14-13"/>',sprout:'<path d="M12 21v-9"/><path d="M12 13C5 13 3 9 4 4c5 0 9 2 8 9Z"/><path d="M12 16c0-5 3-8 8-8 1 5-2 8-8 8Z"/>',recycle:'<path d="m7 7 2-3h6l2 3"/><path d="m17 7 2 3-2 3"/><path d="M19 10h-5"/><path d="m17 17-2 3H9l-2-3"/><path d="m7 17-2-3 2-3"/><path d="M5 14h5"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',water:'<path d="M12 3C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-12Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',tree:'<path d="M12 22v-7"/><path d="m12 3 5 6h-3l5 6H5l5-6H7l5-6Z"/>',flower:'<path d="M12 13v9"/><path d="M12 8c-4-6-8 0-2 3-7 1-4 8 2 4 1 7 8 4 4-2 6-3 1-9-4-5Z"/><circle cx="12" cy="12" r="1.5"/>',heart:'<path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z"/>'};
