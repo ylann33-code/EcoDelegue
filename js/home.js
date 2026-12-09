@@ -254,29 +254,42 @@ async function loadChristmasProgress() {
 async function loadUsefulLinks() {
   const container = $("useful-links-container");
   if (!container) return;
+  container.replaceChildren();
+  let config=null;
   try {
-    const response = await fetch("data/useful-links.json");
-    if (!response.ok) throw new Error("Configuration des liens indisponible");
-    const config = await response.json();
-    if (config.enabled !== true || !Array.isArray(config.links)) return;
-    const validLinks = config.links.filter(link => typeof link.title === "string" && typeof link.url === "string" && /^https?:\/\//i.test(link.url));
-    if (!validLinks.length) return;
-    const heading = document.createElement("h3");
-    heading.textContent = "Liens utiles";
-    container.append(heading);
-    const list = document.createElement("div");
-    list.className = "links-list";
-    validLinks.forEach(link => {
-      const a = document.createElement("a");
-      a.href = link.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-      a.append(document.createTextNode(link.title));
-      const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      arrow.setAttribute("viewBox", "0 0 24 24"); arrow.setAttribute("aria-hidden", "true");
-      arrow.innerHTML = '<path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/>';
-      a.append(arrow); list.append(a);
+    const db=await connectFirebase(),snapshot=await get(ref(db,"siteContent/otherInfo"));
+    if(snapshot.exists())config=snapshot.val();
+  } catch(error){console.warn("Autres infos Firebase indisponibles, utilisation du contenu local :",error)}
+  if(!config){
+    try{const response=await fetch("data/useful-links.json");if(response.ok)config=await response.json()}catch(error){console.warn("Configuration locale des autres infos indisponible :",error)}
+  }
+  if(!config||config.enabled!==true)return;
+  const blocks=Array.isArray(config.blocks)?config.blocks:null;
+  if(blocks){
+    blocks.forEach(block=>{
+      if(!block||typeof block.type!=="string")return;
+      if(block.type==="heading"){const title=document.createElement("h3");title.textContent=block.title||"";container.append(title)}
+      else if(block.type==="text"){const p=document.createElement("p");p.textContent=block.text||"";container.append(p)}
+      else if(block.type==="notice"){const box=document.createElement("div");box.className="other-info-notice";const strong=document.createElement("strong");strong.textContent=block.title||"Information";const p=document.createElement("p");p.textContent=block.text||"";box.append(strong,p);container.append(box)}
+      else if(block.type==="link"||block.type==="button"){
+        if(!/^https?:\/\//i.test(block.url||""))return;
+        const a=document.createElement("a");a.href=block.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=block.type==="button"?(block.label||"En savoir plus"):(block.title||"Lien");
+        if(block.type==="button")a.className="soft-button full-button";else a.className="other-info-link";
+        container.append(a);
+      }else if(block.type==="image"&&/^https?:\/\//i.test(block.src||"")){
+        const img=document.createElement("img");img.src=block.src;img.alt=block.alt||block.title||"";img.loading="lazy";img.className="other-info-image";container.append(img)
+      }else if(block.type==="divider"){const hr=document.createElement("hr");container.append(hr)}
     });
+    return;
+  }
+  if(Array.isArray(config.links)){
+    const validLinks=config.links.filter(link=>typeof link.title==="string"&&typeof link.url==="string"&&/^https?:\/\//i.test(link.url));
+    if(!validLinks.length)return;
+    const heading=document.createElement("h3");heading.textContent="Liens utiles";container.append(heading);
+    const list=document.createElement("div");list.className="links-list";
+    validLinks.forEach(link=>{const a=document.createElement("a");a.href=link.url;a.target="_blank";a.rel="noopener noreferrer";a.append(document.createTextNode(link.title));list.append(a)});
     container.append(list);
-  } catch (error) { console.warn("Liens utiles non chargés :", error); }
+  }
 }
 
 async function loadLatestDocument() {
@@ -338,14 +351,20 @@ async function loadLatestDocument() {
 
 async function loadWelcomeContent() {
   try {
-    const db = await connectFirebase();
-    onValue(ref(db, "dashboard/content"), snapshot => {
-      const data = snapshot.val() || {};
-      if (data.welcomeTitle && $("welcome-title")) $("welcome-title").textContent = data.welcomeTitle;
-      if (data.welcomeText && $("welcome-text")) $("welcome-text").textContent = data.welcomeText;
-    }, error => console.error("Lecture du contenu d'accueil Firebase :", error));
-  } catch (error) {
-    console.error("Initialisation du contenu d'accueil impossible :", error);
+    const db=await connectFirebase();
+    onValue(ref(db,"siteContent/homeWelcome"),snapshot=>{
+      const data=snapshot.val()||{};
+      if($("welcome-title"))$("welcome-title").textContent=data.title||"Bienvenue sur l’espace des éco-délégués !";
+      if($("welcome-text"))$("welcome-text").textContent=data.text||"Ici retrouvez les comptes rendus de réunions et infos pratiques telles que le calendrier...";
+      const paths={leaf:'<path d="M20 4C10 4 4 8 4 15a5 5 0 0 0 5 5c7 0 11-7 11-16Z"/><path d="M3 21c4-6 8-9 14-13"/>',sprout:'<path d="M12 21v-9"/><path d="M12 13C5 13 3 9 4 4c5 0 9 2 8 9Z"/><path d="M12 16c0-5 3-8 8-8 1 5-2 8-8 8Z"/>',recycle:'<path d="m7 7 2-3h6l2 3"/><path d="m17 7 2 3-2 3"/><path d="M19 10h-5"/><path d="m17 17-2 3H9l-2-3"/><path d="m7 17-2-3 2-3"/><path d="M5 14h5"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',water:'<path d="M12 3C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-12Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',tree:'<path d="M12 22v-7"/><path d="m12 3 5 6h-3l5 6H5l5-6H7l5-6Z"/>',flower:'<path d="M12 13v9"/><path d="M12 8c-4-6-8 0-2 3-7 1-4 8 2 4 1 7 8 4 4-2 6-3 1-9-4-5Z"/><circle cx="12" cy="12" r="1.5"/>',heart:'<path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z"/>'};
+      const icon=$("welcome-icon-display");if(icon)icon.innerHTML=paths[data.icon]||paths.leaf;
+    },error=>console.error("Lecture des informations importantes :",error));
+  }catch(error){
+    console.error("Initialisation des informations importantes impossible :",error);
+    try{
+      const db=await connectFirebase();
+      onValue(ref(db,"dashboard/content"),snapshot=>{const data=snapshot.val()||{};if(data.welcomeTitle&&$("welcome-title"))$("welcome-title").textContent=data.welcomeTitle;if(data.welcomeText&&$("welcome-text"))$("welcome-text").textContent=data.welcomeText});
+    }catch(legacyError){console.error("Ancien contenu d’accueil indisponible :",legacyError)}
   }
 }
 
