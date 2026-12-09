@@ -75,7 +75,7 @@ function renderOtherInfo(){
   el.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/info-index",el.dataset.infoIndex);e.dataTransfer.effectAllowed="move";el.classList.add("dragging")});
   el.addEventListener("dragend",()=>el.classList.remove("dragging"));
   el.addEventListener("dragover",e=>e.preventDefault());
-  el.addEventListener("drop",e=>{e.preventDefault();const from=Number(e.dataTransfer.getData("text/info-index")),to=Number(el.dataset.infoIndex);if(Number.isInteger(from)&&from!==to&&from>=0){const [moved]=otherInfoBlocks.splice(from,1);otherInfoBlocks.splice(to,0,moved);selectedOtherInfo=to;renderOtherInfo()}});
+  el.addEventListener("drop",e=>{e.preventDefault();const type=e.dataTransfer.getData("text/info-type");if(type){const to=Number(el.dataset.infoIndex);otherInfoBlocks.splice(to,0,newInfoBlock(type));selectedOtherInfo=to;renderOtherInfo();return}const from=Number(e.dataTransfer.getData("text/info-index")),to=Number(el.dataset.infoIndex);if(Number.isInteger(from)&&from!==to&&from>=0&&from<otherInfoBlocks.length){const [moved]=otherInfoBlocks.splice(from,1);otherInfoBlocks.splice(to,0,moved);selectedOtherInfo=to;renderOtherInfo()}});
  });
  renderOtherInfoInspector();
 }
