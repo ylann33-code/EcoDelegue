@@ -1,7 +1,7 @@
 import { connectFirebase, ref, get, set, push, runTransaction } from "../js/firebase.js";
 
 const $ = id => document.getElementById(id);
-let db = null, documents = [], projects = [], editingId = null, editingPage = null, featuredProjectId = "", blocks = [], otherInfoBlocks = [], selectedOtherInfo = -1, ecoDelegues = [];
+let db = null, documents = [], projects = [], editingId = null, editingPage = null, featuredProjectId = "", blocks = [], otherInfoBlocks = [], selectedOtherInfo = -1, ecoDelegues = [], homeDisplayConfig = {}, latestAnnouncements = [];
 const icons = ["gift","leaf","calendar","sprout","recycle","globe","water","sun","wind","tree","flower","bike","school","heart","hands","book","bottle","trash","food","community","seed"];
 const legacyTemplates = [
  ["counter","Compteur et historique","Un compteur collectif avec total, ajouts et historique."],
@@ -19,7 +19,7 @@ function showWorkspace(){ $("login-card").hidden=true;$("workspace").hidden=fals
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function loadData(){
  db = await connectFirebase();
- const [docSnap,projectSnap,otherInfoSnap,welcomeSnap,legacyWelcomeSnap,ecoSnap]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects")),get(ref(db,"siteContent/otherInfo")),get(ref(db,"siteContent/homeWelcome")),get(ref(db,"dashboard/content")),get(ref(db,"siteContent/ecoDelegues"))]);
+ const [docSnap,projectSnap,otherInfoSnap,welcomeSnap,legacyWelcomeSnap,ecoSnap,homeDisplaySnap,announcementsSnap]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects")),get(ref(db,"siteContent/otherInfo")),get(ref(db,"siteContent/homeWelcome")),get(ref(db,"dashboard/content")),get(ref(db,"siteContent/ecoDelegues")),get(ref(db,"siteContent/homeDisplay")),get(ref(db,"announcements"))]);
  if(!docSnap.exists()){
    const fallback=await fetch("../documents/documents.json").then(r=>{if(!r.ok)throw new Error("Impossible de charger le catalogue de documents.");return r.json()});
    await set(ref(db,"siteContent/documents"),fallback);
@@ -39,6 +39,7 @@ async function loadData(){
  $("welcome-title-input").value=welcomeData.title||legacyWelcome.welcomeTitle||"Bienvenue sur l’espace des éco-délégués !";
  $("welcome-text-input").value=welcomeData.text||legacyWelcome.welcomeText||"Ici retrouvez les comptes rendus de réunions et infos pratiques telles que le calendrier...";
  $("welcome-icon").value=welcomeData.icon||"leaf";renderWelcomeIcon();
+ homeDisplayConfig=homeDisplaySnap.val()||{};$("home-display-mode").value=homeDisplayConfig.mode||"banner";$("home-custom-title").value=homeDisplayConfig.customTitle||"";$("home-custom-text").value=homeDisplayConfig.customText||"";latestAnnouncements=Object.values(announcementsSnap.val()||{}).filter(x=>x&&typeof x==="object").sort((x,y)=>Number(y.createdAt||0)-Number(x.createdAt||0));renderHomeDisplayStatus();syncHomeDisplayFields();
  ecoDelegues=ecoSnap.exists()?(Array.isArray(ecoSnap.val())?ecoSnap.val():Object.values(ecoSnap.val()||{})):[];renderDocuments();renderProjects();renderOtherInfo();renderEcoDelegues();
 }
 $("login-form").addEventListener("submit",async e=>{
@@ -56,7 +57,7 @@ $("login-form").addEventListener("submit",async e=>{
 $("logout").addEventListener("click",()=>{$("workspace").hidden=true;$("login-card").hidden=false;status("login-status","Session fermée.")});
 document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===button));
- ["announcements","documents","projects","other-info","welcome","eco-delegues"].forEach(name=>$("panel-"+name).hidden=name!==button.dataset.tab);
+ ["announcements","documents","projects","other-info","welcome","home-display","eco-delegues"].forEach(name=>$("panel-"+name).hidden=name!==button.dataset.tab);
 }));
 $("announcement-form").addEventListener("submit",async e=>{
  e.preventDefault();const button=e.submitter;button.disabled=true;status("announcement-status","Publication…");
@@ -64,6 +65,32 @@ $("announcement-form").addEventListener("submit",async e=>{
  catch(err){status("announcement-status",err.message||"Publication impossible.",true)}finally{button.disabled=false}
 });
 
+function adminDateKey(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-")}
+function getAdminFeaturedBanner(){
+ const today=adminDateKey(),visible=projects.filter(p=>!p.visibleFrom||p.visibleFrom<=today),hasBanner=p=>{const b=p.banner||{};return b.enabled===true||(b.enabled!==false&&p.progressSource==="boitesNoelEtape2")};
+ const candidates=visible.map((project,index)=>({project,index})).filter(x=>hasBanner(x.project)).filter(x=>{const p=x.project,b=p.banner||{};if((p.lifecycleStatus||"inProgress")!=="completed")return true;if(b.hideMode==="nextProject"&&visible.some((other,i)=>i>x.index&&hasBanner(other)))return false;return true});
+ let featured=candidates.sort((a,b)=>(b.project.visibleFrom||"").localeCompare(a.project.visibleFrom||"")||b.index-a.index)[0]?.project||null;
+ if(featured&&(featured.lifecycleStatus||"inProgress")==="completed"&&featured.banner?.hideMode==="date"&&featured.banner?.hideDate&&today>=featured.banner.hideDate)featured=null;return featured;
+}
+function syncHomeDisplayFields(){
+ const mode=$("home-display-mode").value;$("home-custom-banner-fields").hidden=mode!=="banner";
+ $("home-display-explanation").textContent=mode==="banner"?"Si aucun projet n’a de bannière active, la bannière personnalisée s’affichera si son titre et son texte sont remplis. Sinon, la dernière annonce prendra le relais ; s’il n’y en a aucune, les Infos importantes s’afficheront.":mode==="messages"?"La dernière annonce publiée sera affichée. S’il n’y a aucune annonce, les Infos importantes prendront le relais.":"Les Infos importantes seront affichées en grand en haut du tableau de bord.";
+}
+function renderHomeDisplayStatus(){
+ const box=$("home-display-status");if(!box)return;const featured=getAdminFeaturedBanner(),latest=latestAnnouncements[0]||null,mode=homeDisplayConfig.mode||"banner";
+ let state="Aucune bannière de projet active.";
+ if(featured){
+  const b=featured.banner||{},s=featured.lifecycleStatus||"inProgress",label=s==="completed"?"Terminée":s==="notStarted"?"Pas commencée":"En cours";let end="Aucune disparition programmée.";
+  if(s==="completed"&&b.hideMode==="nextProject")end="Elle disparaîtra lorsqu’un prochain projet avec bannière prendra le relais.";
+  else if(s==="completed"&&b.hideMode==="date"&&b.hideDate){const target=new Date(b.hideDate+"T00:00:00"),now=new Date();now.setHours(0,0,0,0);const days=Math.max(0,Math.ceil((target-now)/86400000));end=days===0?"Disparition prévue aujourd’hui.":"Disparition prévue dans "+days+" jour"+(days>1?"s":"")+" (le "+target.toLocaleDateString("fr-FR")+")."}
+  state="<strong>"+escapeHtml(featured.title)+"</strong> · "+label+"<br>"+end;
+ }
+ const current=mode==="important"?"Infos importantes":mode==="messages"?(latest?"Dernière annonce : "+escapeHtml(latest.title||"Sans titre"):"Aucune annonce : les Infos importantes seront affichées"):(featured?"Bannière du projet « "+escapeHtml(featured.title)+" »":homeDisplayConfig.customTitle&&homeDisplayConfig.customText?"Bannière personnalisée":latest?"La dernière annonce sera affichée":"Les Infos importantes seront affichées");
+ box.innerHTML="<strong>État actuel de la bannière :</strong><br>"+state+"<hr><strong>Contenu qui sera affiché :</strong><br>"+current;
+}
+$("home-display-mode").addEventListener("change",syncHomeDisplayFields);
+["home-custom-title","home-custom-text"].forEach(id=>$(id).addEventListener("input",()=>{homeDisplayConfig.customTitle=$(id).value;homeDisplayConfig.customText=$("home-custom-text").value;renderHomeDisplayStatus()}));
+$("home-display-form").addEventListener("submit",async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;status("home-display-save-status","Enregistrement…");const value={mode:$("home-display-mode").value,customTitle:$("home-custom-title").value.trim(),customText:$("home-custom-text").value.trim()};try{await set(ref(db,"siteContent/homeDisplay"),value);homeDisplayConfig=value;renderHomeDisplayStatus();status("home-display-save-status","Les réglages de la page d’accueil ont été enregistrés.")}catch(err){status("home-display-save-status",err.message||"Enregistrement impossible.",true)}finally{button.disabled=false}});
 const infoBlockLabels={heading:"Titre",text:"Texte",notice:"Encadré",link:"Lien",button:"Bouton",image:"Image",divider:"Séparateur",customHtml:"Zone HTML"};
 function newInfoBlock(type){return ({heading:{type,title:"Nouveau titre"},text:{type,text:"Écris ton texte ici…"},notice:{type,title:"Information",text:"Ajoute une information utile."},link:{type,title:"Lien utile",url:"https://"},button:{type,label:"En savoir plus",url:"https://"},image:{type,src:"",alt:""},divider:{type},customHtml:{type,width:"100%",height:220,html:"<div>Mon contenu personnalisé</div>"}})[type]}
 function renderOtherInfo(){
