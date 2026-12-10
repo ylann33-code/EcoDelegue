@@ -75,7 +75,8 @@
             <label>Résumé pour la carte du site<input id="project-short" maxlength="180"></label>
             <label class="meta-description">Description du projet<textarea id="project-description" maxlength="1000" rows="2"></textarea></label>
             <label>Icône<select id="project-icon"></select></label>
-            <label>Statut<input id="project-status" maxlength="60" placeholder="ACTION EN COURS"></label>
+            <label>Statut affiché<input id="project-status" maxlength="60" placeholder="COLLECTE EN COURS"></label>
+            <label>État du projet<select id="project-lifecycle-status"><option value="notStarted">Pas commencé</option><option value="inProgress">En cours</option><option value="completed">Terminé</option></select></label>
             <label>Dates affichées<input id="project-dates" maxlength="100" placeholder="Du 1er au 15 mai"></label>
             <label>Date d’apparition<input id="project-visible" type="date"></label>
             <label>Source de progression historique<input id="project-progress-source" placeholder="À laisser vide sauf ancien projet"></label>
@@ -133,6 +134,12 @@
                   <label>Dates / petit texte<input id="banner-dates" maxlength="120"></label>
                   <label class="inline-check"><input id="banner-motion" type="checkbox"> Emojis qui tombent</label>
                   <label>Émojis (séparés par des espaces)<input id="banner-emojis" value="🎁 🎄 ✨ ⭐"></label>
+                </div>
+                <div id="completed-banner-settings" class="completed-banner-settings" hidden>
+                  <strong>Fin d’affichage de la bannière</strong>
+                  <label>Quand masquer la bannière ?<select id="banner-hide-mode"><option value="date">À partir d’une date</option><option value="nextProject">À l’arrivée du prochain projet avec une bannière</option></select></label>
+                  <label id="banner-hide-date-wrap">Date de disparition<input id="banner-hide-date" type="date"></label>
+                  <p class="inspector-note">La bannière reste visible jusqu’à cette date, ou jusqu’à ce qu’un autre projet avec une bannière soit publié.</p>
                 </div>
               </details>
               <details class="inspector-section"><summary>Badge de progression sur l’accueil</summary>
