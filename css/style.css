@@ -93,3 +93,7 @@
 .lower-grid{flex:1;align-items:stretch}
 .lower-grid>.card{height:100%;min-height:100%}
 @media(max-width:760px){.home-message-card{padding:22px;min-height:145px}.home-message-card h2{font-size:22px}.home-feature-notice{min-height:145px}}
+
+/* Les deux cartes de la rangée basse remplissent la hauteur de la colonne centrale. */
+.middle-column{display:grid;grid-template-rows:minmax(0,1fr);min-height:0}
+.lower-grid{height:100%;min-height:0}
