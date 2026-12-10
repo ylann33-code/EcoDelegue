@@ -1,7 +1,7 @@
 import { connectFirebase, ref, get, set, push, runTransaction } from "../js/firebase.js";
 
 const $ = id => document.getElementById(id);
-let db = null, documents = [], projects = [], editingId = null, editingPage = null, featuredProjectId = "", blocks = [], otherInfoBlocks = [], selectedOtherInfo = -1;
+let db = null, documents = [], projects = [], editingId = null, editingPage = null, featuredProjectId = "", blocks = [], otherInfoBlocks = [], selectedOtherInfo = -1, ecoDelegues = [];
 const icons = ["gift","leaf","calendar","sprout","recycle","globe","water","sun","wind","tree","flower","bike","school","heart","hands","book","bottle","trash","food","community","seed"];
 const legacyTemplates = [
  ["counter","Compteur et historique","Un compteur collectif avec total, ajouts et historique."],
@@ -19,7 +19,7 @@ function showWorkspace(){ $("login-card").hidden=true;$("workspace").hidden=fals
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function loadData(){
  db = await connectFirebase();
- const [docSnap,projectSnap,otherInfoSnap,welcomeSnap,legacyWelcomeSnap]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects")),get(ref(db,"siteContent/otherInfo")),get(ref(db,"siteContent/homeWelcome")),get(ref(db,"dashboard/content"))]);
+ const [docSnap,projectSnap,otherInfoSnap,welcomeSnap,legacyWelcomeSnap,ecoSnap]=await Promise.all([get(ref(db,"siteContent/documents")),get(ref(db,"siteContent/projects")),get(ref(db,"siteContent/otherInfo")),get(ref(db,"siteContent/homeWelcome")),get(ref(db,"dashboard/content")),get(ref(db,"siteContent/ecoDelegues"))]);
  if(!docSnap.exists()){
    const fallback=await fetch("../documents/documents.json").then(r=>{if(!r.ok)throw new Error("Impossible de charger le catalogue de documents.");return r.json()});
    await set(ref(db,"siteContent/documents"),fallback);
@@ -39,7 +39,7 @@ async function loadData(){
  $("welcome-title-input").value=welcomeData.title||legacyWelcome.welcomeTitle||"Bienvenue sur l’espace des éco-délégués !";
  $("welcome-text-input").value=welcomeData.text||legacyWelcome.welcomeText||"Ici retrouvez les comptes rendus de réunions et infos pratiques telles que le calendrier...";
  $("welcome-icon").value=welcomeData.icon||"leaf";renderWelcomeIcon();
- renderDocuments();renderProjects();renderOtherInfo();
+ ecoDelegues=ecoSnap.exists()?(Array.isArray(ecoSnap.val())?ecoSnap.val():Object.values(ecoSnap.val()||{})):[];renderDocuments();renderProjects();renderOtherInfo();renderEcoDelegues();
 }
 $("login-form").addEventListener("submit",async e=>{
  e.preventDefault();const button=$("login-submit");button.disabled=true;status("login-status","Vérification du mot de passe…");
@@ -56,7 +56,7 @@ $("login-form").addEventListener("submit",async e=>{
 $("logout").addEventListener("click",()=>{$("workspace").hidden=true;$("login-card").hidden=false;status("login-status","Session fermée.")});
 document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===button));
- ["announcements","documents","projects","other-info","welcome"].forEach(name=>$("panel-"+name).hidden=name!==button.dataset.tab);
+ ["announcements","documents","projects","other-info","welcome","eco-delegues"].forEach(name=>$("panel-"+name).hidden=name!==button.dataset.tab);
 }));
 $("announcement-form").addEventListener("submit",async e=>{
  e.preventDefault();const button=e.submitter;button.disabled=true;status("announcement-status","Publication…");
@@ -64,8 +64,8 @@ $("announcement-form").addEventListener("submit",async e=>{
  catch(err){status("announcement-status",err.message||"Publication impossible.",true)}finally{button.disabled=false}
 });
 
-const infoBlockLabels={heading:"Titre",text:"Texte",notice:"Encadré",link:"Lien",button:"Bouton",image:"Image",divider:"Séparateur"};
-function newInfoBlock(type){return ({heading:{type,title:"Nouveau titre"},text:{type,text:"Écris ton texte ici…"},notice:{type,title:"Information",text:"Ajoute une information utile."},link:{type,title:"Lien utile",url:"https://"},button:{type,label:"En savoir plus",url:"https://"},image:{type,src:"",alt:""},divider:{type}})[type]}
+const infoBlockLabels={heading:"Titre",text:"Texte",notice:"Encadré",link:"Lien",button:"Bouton",image:"Image",divider:"Séparateur",customHtml:"Zone HTML"};
+function newInfoBlock(type){return ({heading:{type,title:"Nouveau titre"},text:{type,text:"Écris ton texte ici…"},notice:{type,title:"Information",text:"Ajoute une information utile."},link:{type,title:"Lien utile",url:"https://"},button:{type,label:"En savoir plus",url:"https://"},image:{type,src:"",alt:""},divider:{type},customHtml:{type,width:"100%",height:220,html:"<div>Mon contenu personnalisé</div>"}})[type]}
 function renderOtherInfo(){
  const list=$("other-info-block-list");if(!list)return;
  if(!otherInfoBlocks.length){list.innerHTML='<p class="empty">La section est vide. Ajoute un élément depuis la bibliothèque.</p>'}
@@ -77,7 +77,7 @@ function renderOtherInfo(){
   el.addEventListener("dragover",e=>e.preventDefault());
   el.addEventListener("drop",e=>{e.preventDefault();const type=e.dataTransfer.getData("text/info-type");if(type){const to=Number(el.dataset.infoIndex);otherInfoBlocks.splice(to,0,newInfoBlock(type));selectedOtherInfo=to;renderOtherInfo();return}const from=Number(e.dataTransfer.getData("text/info-index")),to=Number(el.dataset.infoIndex);if(Number.isInteger(from)&&from!==to&&from>=0&&from<otherInfoBlocks.length){const [moved]=otherInfoBlocks.splice(from,1);otherInfoBlocks.splice(to,0,moved);selectedOtherInfo=to;renderOtherInfo()}});
  });
- renderOtherInfoInspector();
+ renderOtherInfoInspector();renderOtherInfoPreview();
 }
 function renderOtherInfoInspector(){
  const box=$("other-info-inspector"),b=otherInfoBlocks[selectedOtherInfo];
@@ -101,6 +101,20 @@ document.querySelectorAll("[data-info-tool]").forEach(btn=>{
 $("other-info-block-list").addEventListener("dragover",e=>e.preventDefault());
 $("other-info-block-list").addEventListener("drop",e=>{const type=e.dataTransfer.getData("text/info-type");if(!type)return;e.preventDefault();otherInfoBlocks.push(newInfoBlock(type));selectedOtherInfo=otherInfoBlocks.length-1;renderOtherInfo()});
 $("save-other-info").addEventListener("click",async()=>{const btn=$("save-other-info");btn.disabled=true;status("other-info-status","Enregistrement…");try{await set(ref(db,"siteContent/otherInfo"),{enabled:$("other-info-enabled").checked,blocks:otherInfoBlocks});status("other-info-status","Section « Autres infos » enregistrée.")}catch(e){status("other-info-status",e.message||"Enregistrement impossible.",true)}finally{btn.disabled=false}});
+function renderOtherInfoPreview(){
+ const root=$("other-info-preview");if(!root)return;root.replaceChildren();
+ otherInfoBlocks.forEach(block=>{let node=null;
+ if(block.type==="heading"){node=document.createElement("h3");node.textContent=block.title||"Titre"}
+ else if(block.type==="text"){node=document.createElement("p");node.textContent=block.text||""}
+ else if(block.type==="notice"){node=document.createElement("div");node.className="other-info-notice";const strong=document.createElement("strong"),p=document.createElement("p");strong.textContent=block.title||"Information";p.textContent=block.text||"";node.append(strong,p)}
+ else if(block.type==="link"||block.type==="button"){node=document.createElement("a");node.href=String(block.url||"").startsWith("http")?block.url:"#";node.textContent=block.type==="button"?(block.label||"En savoir plus"):(block.title||"Lien");node.className=block.type==="button"?"soft-button full-button":"other-info-link"}
+ else if(block.type==="image"){node=document.createElement("img");node.src=block.src||"";node.alt=block.alt||"";node.className="other-info-image"}
+ else if(block.type==="divider"){node=document.createElement("hr")}
+ else if(block.type==="customHtml"){node=document.createElement("iframe");node.title="Aperçu HTML";node.setAttribute("sandbox","");node.style.width=block.width||"100%";node.style.height=Math.max(80,Math.min(900,Number(block.height)||220))+"px";node.srcdoc="<!doctype html><html><meta charset=utf-8><style>body{font:14px Arial;margin:8px;color:#173b2c}img{max-width:100%}*{box-sizing:border-box}</style>"+(block.html||"")+"</html>"}
+ if(node)root.append(node);
+ });
+ if(!otherInfoBlocks.length)root.innerHTML="<p class=empty>L’aperçu de la colonne Autres infos apparaîtra ici.</p>";
+}
 const welcomeIcons={leaf:"🌿",sprout:"🌱",recycle:"♻️",globe:"🌍",water:"💧",sun:"☀️",tree:"🌳",flower:"🌼",heart:"💚"};
 function renderWelcomeIcon(){$("welcome-icon-preview").textContent=welcomeIcons[$("welcome-icon").value]||"🌿"}
 $("welcome-icon").addEventListener("change",renderWelcomeIcon);
@@ -248,3 +262,13 @@ function saveProject(){
 }
 $("save-project").addEventListener("click",saveProject);$("save-project-bottom").addEventListener("click",saveProject);
 $("delete-project").addEventListener("click",async()=>{if(!editingId||!confirm("Supprimer définitivement ce projet ?"))return;projects=projects.filter(p=>p.id!==editingId);if(featuredProjectId===editingId)featuredProjectId=projects[0]?.id||"";try{await set(ref(db,"siteContent/projects"),{featuredProjectId,projects});renderProjects();$("project-editor").hidden=true;status("project-status-message","Projet supprimé.")}catch(e){status("project-status-message",e.message,true)}});
+
+const ecoClasses=["6e A","6e B","6e C","6e D","6e E","6e F","5e A","5e B","5e C","5e D","5e E","4e A","4e B","4e C","4e D","4e E","3e A","3e B","3e C","3e D"];
+$("eco-class").innerHTML='<option value="">Choisir une classe…</option>'+ecoClasses.map(c=>'<option value="'+c+'">'+c+'</option>').join("");
+let editingEcoId=null;
+function surnameInitials(v){return String(v||"").trim().replaceAll("-"," ").split(" ").filter(Boolean).map(x=>Array.from(x)[0].toLocaleUpperCase("fr-FR")+".").join(" ")}
+function renderEcoDelegues(){const list=$("eco-delegues-list");if(!list)return;const order={"6e":1,"5e":2,"4e":3,"3e":4};ecoDelegues.sort((a,b)=>(order[a.className.slice(0,2)]||9)-(order[b.className.slice(0,2)]||9)||a.className.localeCompare(b.className,"fr")||a.firstName.localeCompare(b.firstName,"fr"));$("eco-count").textContent=ecoDelegues.length+" élève(s)";if(!ecoDelegues.length){list.innerHTML='<p class="empty">Aucun éco-délégué enregistré.</p>';return}list.innerHTML=ecoDelegues.map((e,i)=>'<article class="item-row"><div><strong>'+escapeHtml(e.firstName)+' '+escapeHtml(e.initials)+'</strong><small>'+escapeHtml(e.className)+(e.note?' · '+escapeHtml(e.note):'')+'</small></div><div class="item-actions"><button type="button" data-eco-edit="'+i+'">Modifier</button><button type="button" data-eco-delete="'+i+'">Supprimer</button></div></article>').join("");list.querySelectorAll("[data-eco-edit]").forEach(b=>b.addEventListener("click",()=>{const e=ecoDelegues[Number(b.dataset.ecoEdit)];editingEcoId=e.id;$("eco-first-name").value=e.firstName;$("eco-last-name").value="";$("eco-class").value=e.className;$("eco-note").value=e.note||"";$("eco-submit").textContent="Enregistrer";$("eco-cancel").hidden=false;status("eco-status","Ressaisis le nom complet pour modifier ses initiales.")}));list.querySelectorAll("[data-eco-delete]").forEach(b=>b.addEventListener("click",async()=>{const e=ecoDelegues[Number(b.dataset.ecoDelete)];if(!confirm("Supprimer cet éco-délégué ?"))return;ecoDelegues=ecoDelegues.filter(x=>x.id!==e.id);await saveEcoDelegues()}))}
+async function saveEcoDelegues(){status("eco-status","Enregistrement…");try{await set(ref(db,"siteContent/ecoDelegues"),ecoDelegues);renderEcoDelegues();status("eco-status","Annuaire enregistré.")}catch(e){status("eco-status",e.message,true)}}
+function resetEcoForm(){editingEcoId=null;$("eco-form").reset();$("eco-submit").textContent="＋ Ajouter l’éco-délégué";$("eco-cancel").hidden=true}
+$("eco-form").addEventListener("submit",async e=>{e.preventDefault();const firstName=$("eco-first-name").value.trim(),lastName=$("eco-last-name").value.trim(),className=$("eco-class").value;if(!firstName||!lastName||!className)return;const id=editingEcoId||("eco-"+Date.now());const value={id,firstName,initials:surnameInitials(lastName),className,note:$("eco-note").value.trim()};if(editingEcoId)ecoDelegues=ecoDelegues.map(x=>x.id===editingEcoId?value:x);else ecoDelegues.push(value);await saveEcoDelegues();resetEcoForm()});
+$("eco-cancel").addEventListener("click",resetEcoForm);
