@@ -68,3 +68,9 @@
 .other-info-image{display:block;width:100%;height:auto;max-height:240px;object-fit:cover;border-radius:12px}
 #useful-links-container hr{width:100%;border:0;border-top:1px solid var(--line);margin:4px 0}
 #useful-links-container .soft-button{width:100%;text-align:center}
+
+
+/* Couleur du badge de statut de la bannière selon l’état du projet */
+.hero .pill.status-not-started{background:#d94b4b;color:#fff}
+.hero .pill.status-in-progress{background:#65b92d;color:#fff}
+.hero .pill.status-completed{background:#3988d8;color:#fff}
