@@ -21,7 +21,7 @@
     <section id="workspace" hidden>
       <div class="welcome"><div><p class="eyebrow">TABLEAU DE BORD</p><h1>Centre d’administration</h1><p class="muted">Gère les annonces, les documents et construis les pages de tes projets.</p></div><button class="quiet" id="logout" type="button">Déconnexion</button></div>
       <nav class="tabs" aria-label="Sections d'administration">
-        <button class="tab active" data-tab="announcements">Annonces</button><button class="tab" data-tab="documents">Documents</button><button class="tab" data-tab="projects">Projets</button><button class="tab" data-tab="other-info">Autres infos</button><button class="tab" data-tab="welcome">Infos importantes</button><button class="tab" data-tab="eco-delegues">Éco-délégués</button>
+        <button class="tab active" data-tab="announcements">Annonces</button><button class="tab" data-tab="documents">Documents</button><button class="tab" data-tab="projects">Projets</button><button class="tab" data-tab="other-info">Autres infos</button><button class="tab" data-tab="welcome">Infos importantes</button><button class="tab" data-tab="home-display">Page d’accueil</button><button class="tab" data-tab="eco-delegues">Éco-délégués</button>
       </nav>
       <section class="panel" id="panel-announcements">
         <div class="panel-heading"><div><p class="eyebrow">COMMUNICATION</p><h2>Publier une annonce</h2><p class="muted">Aucun code de publication supplémentaire n’est nécessaire.</p></div></div>
@@ -61,6 +61,17 @@
           <button class="primary" type="submit">Enregistrer les infos importantes</button>
         </form>
         <p id="welcome-status" class="status" role="status"></p>
+      </section>
+      <section class="panel" id="panel-home-display" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">PERSONNALISATION DU TABLEAU DE BORD</p><h2>Page d’accueil</h2><p class="muted">Choisis ce qui occupe le grand encart tout en haut de l’accueil. Les autres contenus prennent automatiquement le relais si nécessaire.</p></div></div>
+        <div class="home-display-status" id="home-display-status" role="status">Chargement de l’état actuel…</div>
+        <form id="home-display-form" class="form-grid home-display-form">
+          <label class="wide">Contenu à afficher en priorité<select id="home-display-mode"><option value="banner">Bannière d’un projet (ou bannière personnalisée)</option><option value="messages">Dernière annonce de la messagerie</option><option value="important">Infos importantes</option></select></label>
+          <div class="wide home-display-explanation" id="home-display-explanation"></div>
+          <div class="wide" id="home-custom-banner-fields"><div class="home-display-custom"><strong>Bannière personnalisée de secours</strong><p class="muted">Utilisée si tu choisis « Bannière » mais qu’aucun projet n’a de bannière active.</p><label>Titre<input id="home-custom-title" maxlength="120" placeholder="Titre de la bannière"></label><label>Texte<textarea id="home-custom-text" maxlength="260" rows="3" placeholder="Texte affiché dans la bannière"></textarea></label></div></div>
+          <button class="primary" type="submit">Enregistrer la page d’accueil</button>
+        </form>
+        <p id="home-display-save-status" class="status" role="status"></p>
       </section>
       <section class="panel projects-panel" id="panel-projects" hidden>
         <div class="panel-heading"><div><p class="eyebrow">CONTENU DU SITE</p><h2>Gestion des projets</h2><p class="muted">Ouvre un projet existant ou crée une page entièrement personnalisée.</p></div><button class="primary" id="add-project" type="button">＋ Nouveau projet</button></div>
