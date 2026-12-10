@@ -99,11 +99,11 @@ async function loadProjects() {
     const bannerCandidates = visibleProjects.map((project,index)=>({project,index})).filter(item=>hasBanner(item.project)).filter(item=>{
       const p=item.project,b=p.banner||{},state=p.lifecycleStatus||"inProgress";
       if(state!=="completed")return true;
-      if(b.hideMode==="date" && b.hideDate && today>=b.hideDate)return false;
       if(b.hideMode==="nextProject" && visibleProjects.some((other,i)=>i>item.index && hasBanner(other)))return false;
       return true;
     });
-    const featured = bannerCandidates.sort((a,b)=>(b.project.visibleFrom||"").localeCompare(a.project.visibleFrom||"") || b.index-a.index)[0]?.project || null;
+    let featured = bannerCandidates.sort((a,b)=>(b.project.visibleFrom||"").localeCompare(a.project.visibleFrom||"") || b.index-a.index)[0]?.project || null;
+    if(featured && (featured.lifecycleStatus||"inProgress")==="completed" && featured.banner?.hideMode==="date" && featured.banner?.hideDate && today>=featured.banner.hideDate)featured=null;
     if (featured) {
       const hero=document.querySelector(".hero"),banner=featured.banner||{};
       const legacyStep2=featured.progressSource==="boitesNoelEtape2";
