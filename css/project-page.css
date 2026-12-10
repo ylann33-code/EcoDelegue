@@ -14,3 +14,4 @@
 /* Intégration du contenu projet dans le cadre général du site */
 main.page-shell.project-shell{width:auto;max-width:1700px;margin:0 auto;padding:108px 24px 34px 150px}
 @media(max-width:760px){main.page-shell.project-shell{padding:85px 12px 25px 80px}}
+.admin-status{font-size:13px;color:#65766e;margin:12px 0}.admin-status[role=status]{min-height:18px}
