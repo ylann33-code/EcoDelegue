@@ -273,7 +273,7 @@ async function loadUsefulLinks() {
       else if(block.type==="notice"){const box=document.createElement("div");box.className="other-info-notice";const strong=document.createElement("strong");strong.textContent=block.title||"Information";const p=document.createElement("p");p.textContent=block.text||"";box.append(strong,p);container.append(box)}
       else if(block.type==="link"||block.type==="button"){
         if(!/^https?:\/\//i.test(block.url||""))return;
-        const a=document.createElement("a");a.href=block.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=block.type==="button"?(block.label||"En savoir plus"):(block.title||"Lien");
+        const a=document.createElement("a");a.href=block.url;if(block.type!=="button"||block.openInNewTab!==false){a.target="_blank";a.rel="noopener noreferrer"}a.textContent=block.type==="button"?(block.label||"En savoir plus"):(block.title||"Lien");
         if(block.type==="button")a.className="soft-button full-button";else a.className="other-info-link";
         container.append(a);
       }else if(block.type==="image"&&/^https?:\/\//i.test(block.src||"")){
