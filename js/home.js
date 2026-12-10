@@ -89,10 +89,21 @@ function findActiveFeaturedProject(projects){
 }
 function showHomeFeature(type){
  const banner=$("home-hero"),notice=$("home-feature-notice"),message=$("home-message-card");
- if(banner)banner.hidden=type!=="banner";if(notice)notice.hidden=type!=="important";if(message)message.hidden=type!=="message";
+ const slot=$("home-feature-slot"),middle=document.querySelector(".middle-column"),lower=middle?.querySelector(".lower-grid"),dashboard=document.querySelector(".dashboard-grid");
+ if(type==="important"){
+  if(slot&&notice&&notice.parentElement!==slot)slot.append(notice);
+  if(dashboard)dashboard.classList.add("home-important-mode");
+  if(banner)banner.hidden=true;if(message)message.hidden=true;if(notice)notice.hidden=false;
+  return;
+ }
+ if(middle&&lower&&notice&&notice.parentElement!==middle)middle.insertBefore(notice,lower);
+ if(dashboard)dashboard.classList.remove("home-important-mode");
+ if(notice)notice.hidden=false;
+ if(banner)banner.hidden=type!=="banner";
+ if(message)message.hidden=type!=="message";
 }
 function renderMessageFeature(announcement){
- if(!announcement){showHomeFeature("important");return}
+ if(!announcement){showHomeFeature("none");return}
  if($("home-message-title"))$("home-message-title").textContent=announcement.title||"Dernière annonce";
  if($("home-message-text"))$("home-message-text").textContent=announcement.text||"";
  if($("home-message-meta")){
@@ -131,7 +142,7 @@ async function loadProjects(){
    const progress=hero?.querySelector(".hero-progress");if(progress)progress.hidden=true;hero?.querySelector(".gift-rain")?.remove();showHomeFeature("banner");return;
   }
   renderMessageFeature(latest);
- }catch(error){console.error("Chargement de l’accueil impossible :",error);if(container)container.innerHTML='<p class="empty">Impossible de charger les projets.</p>';showHomeFeature("important")}
+ }catch(error){console.error("Chargement de l’accueil impossible :",error);if(container)container.innerHTML='<p class="empty">Impossible de charger les projets.</p>';showHomeFeature("none")}
 }
 
 
