@@ -74,3 +74,22 @@
 .hero .pill.status-not-started{background:#d94b4b;color:#fff}
 .hero .pill.status-in-progress{background:#65b92d;color:#fff}
 .hero .pill.status-completed{background:#3988d8;color:#fff}
+
+
+/* Encart principal dynamique du tableau de bord */
+.home-feature-slot{width:100%;margin-bottom:0;min-height:0}
+.home-feature-slot>.hero[hidden],.home-feature-slot>.notice[hidden],.home-feature-slot>.home-message-card[hidden]{display:none!important}
+.home-feature-slot>.hero{width:100%}
+.home-feature-notice{min-height:160px;margin:0;border:1px solid #dce9f8;box-shadow:var(--shadow)}
+.home-message-card{min-height:160px;border-radius:23px;padding:27px 34px;background:linear-gradient(115deg,#073f2d,#0c5638 75%,#0a392b);color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.home-message-kicker{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#b9e58e;margin-bottom:12px}
+.home-message-card h2{font:800 27px Manrope;margin:0 0 9px;color:#fff}
+.home-message-card p{font-size:15px;line-height:1.6;color:#e5f1e8;margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.home-message-meta{font-size:12px;color:#b8d7c2;margin-top:12px}
+.home-message-link{display:inline-flex;align-items:center;gap:12px;margin-top:14px;padding:9px 15px;border-radius:30px;background:#ffffff1a;color:#fff;font-size:13px;font-weight:700}
+.home-message-link span{font-size:18px}
+.dashboard-grid{align-items:stretch}
+.middle-column{display:flex;flex-direction:column;min-width:0}
+.lower-grid{flex:1;align-items:stretch}
+.lower-grid>.card{height:100%;min-height:100%}
+@media(max-width:760px){.home-message-card{padding:22px;min-height:145px}.home-message-card h2{font-size:22px}.home-feature-notice{min-height:145px}}
