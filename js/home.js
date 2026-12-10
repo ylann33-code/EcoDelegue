@@ -75,63 +75,63 @@ function renderProjects(projects) {
   }));
 }
 
-async function loadProjects() {
-  const container = $("project-list");
-  try {
-    let config;
-    try {
-      const db = await connectFirebase();
-      const snapshot = await get(ref(db, "siteContent/projects"));
-      if (snapshot.exists()) config = snapshot.val();
-    } catch (firebaseError) {
-      console.warn("Catalogue Firebase indisponible, utilisation du catalogue local :", firebaseError);
-    }
-    if (!config) {
-      const response = await fetch("data/projects.json");
-      if (!response.ok) throw new Error("Catalogue des projets indisponible");
-      config = await response.json();
-    }
-    if (!config || !Array.isArray(config.projects)) throw new Error("Format du catalogue invalide");
-    const today = localDateKey();
-    const visibleProjects = config.projects.filter(project => !project.visibleFrom || project.visibleFrom <= today);
-    renderProjects(config.projects);
-    const hasBanner = project => { const b=project.banner||{}; return b.enabled===true || (b.enabled!==false && project.progressSource==="boitesNoelEtape2"); };
-    const bannerCandidates = visibleProjects.map((project,index)=>({project,index})).filter(item=>hasBanner(item.project)).filter(item=>{
-      const p=item.project,b=p.banner||{},state=p.lifecycleStatus||"inProgress";
-      if(state!=="completed")return true;
-      if(b.hideMode==="nextProject" && visibleProjects.some((other,i)=>i>item.index && hasBanner(other)))return false;
-      return true;
-    });
-    let featured = bannerCandidates.sort((a,b)=>(b.project.visibleFrom||"").localeCompare(a.project.visibleFrom||"") || b.index-a.index)[0]?.project || null;
-    if(featured && (featured.lifecycleStatus||"inProgress")==="completed" && featured.banner?.hideMode==="date" && featured.banner?.hideDate && today>=featured.banner.hideDate)featured=null;
-    if (featured) {
-      const hero=document.querySelector(".hero"),banner=featured.banner||{};
-      const legacyStep2=featured.progressSource==="boitesNoelEtape2";
-      const enabled=banner.enabled===false?false:(banner.enabled===true||legacyStep2);
-      if(hero)hero.hidden=!enabled;
-      if(enabled){
-        if($("project-title"))$("project-title").textContent=banner.title||featured.title;
-        if($("project-description"))$("project-description").textContent=banner.subtitle||featured.description||"";
-        if($("project-dates"))$("project-dates").textContent=banner.dates||featured.dates||"";
-        const pill=document.querySelector(".hero .pill");if(pill){pill.textContent=featured.status||"PROJET À LA UNE";pill.classList.remove("status-not-started","status-in-progress","status-completed");const state=featured.lifecycleStatus||"inProgress";pill.classList.add(state==="notStarted"?"status-not-started":state==="completed"?"status-completed":"status-in-progress");}
-        const oldRain=hero?.querySelector(".gift-rain");if(oldRain)oldRain.remove();
-        if(banner.motion||legacyStep2){
-          const emojis=legacyStep2?["🎁","🎄","🎁","✨","🎁","⭐","🎁"]:(banner.emojis||["🍃","🌱","✨"]).slice(0,16);
-          if(hero){const rainNode=document.createElement("div");rainNode.className="gift-rain";rainNode.setAttribute("aria-hidden","true");emojis.forEach((emoji,i)=>{const span=document.createElement("span");span.textContent=emoji;span.style.setProperty("--gift-delay",(i*.43)+"s");span.style.setProperty("--gift-left",((i*17)%94)+"%");span.style.setProperty("--gift-duration",(5.8+(i%4)*.45)+"s");rainNode.append(span)});hero.append(rainNode)}
-        }
-        const progress=document.querySelector(".hero-progress");if(progress)progress.hidden=true;
-        const hasBadgeBlock=(featured.blocks||[]).some(b=>["todo","counter","liveCounter"].includes(b.type));
-        if(featured.badge?.enabled&&hasBadgeBlock)loadProjectBadge(featured);
-        else if(legacyStep2){if(progress)progress.hidden=false;loadChristmasHarvestTotal()}
-        else if(featured.progressSource==="boitesNoel"){if(progress)progress.hidden=false;loadChristmasProgress()}
-      }
-    } else {
-      const hero=document.querySelector(".hero");if(hero)hero.hidden=true;
-    }
-  } catch (error) {
-    console.error("Chargement des projets impossible :", error);
-    if (container) container.innerHTML = '<p class="empty">Impossible de charger les projets.</p>';
+function findActiveFeaturedProject(projects){
+ const today=localDateKey(),visible=projects.filter(p=>!p.visibleFrom||p.visibleFrom<=today);
+ const hasBanner=p=>{const x=p.banner||{};return x.enabled===true||(x.enabled!==false&&p.progressSource==="boitesNoelEtape2")};
+ const candidates=visible.map((project,index)=>({project,index})).filter(x=>hasBanner(x.project)).filter(x=>{
+  const p=x.project,z=p.banner||{};if((p.lifecycleStatus||"inProgress")!=="completed")return true;
+  if(z.hideMode==="nextProject"&&visible.some((other,i)=>i>x.index&&hasBanner(other)))return false;
+  return true;
+ });
+ let featured=candidates.sort((x,y)=>(y.project.visibleFrom||"").localeCompare(x.project.visibleFrom||"")||y.index-x.index)[0]?.project||null;
+ if(featured&&(featured.lifecycleStatus||"inProgress")==="completed"&&featured.banner?.hideMode==="date"&&featured.banner?.hideDate&&today>=featured.banner.hideDate)featured=null;
+ return featured;
+}
+function showHomeFeature(type){
+ const banner=$("home-hero"),notice=$("home-feature-notice"),message=$("home-message-card");
+ if(banner)banner.hidden=type!=="banner";if(notice)notice.hidden=type!=="important";if(message)message.hidden=type!=="message";
+}
+function renderMessageFeature(announcement){
+ if(!announcement){showHomeFeature("important");return}
+ if($("home-message-title"))$("home-message-title").textContent=announcement.title||"Dernière annonce";
+ if($("home-message-text"))$("home-message-text").textContent=announcement.text||"";
+ if($("home-message-meta")){
+  const t=Number(announcement.createdAt),d=Number.isFinite(t)&&t>0?new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"";
+  $("home-message-meta").textContent=[announcement.author,d].filter(Boolean).join(" · ");
+ }
+ showHomeFeature("message");
+}
+function renderProjectBanner(featured){
+ const hero=$("home-hero"),banner=featured.banner||{},legacy=featured.progressSource==="boitesNoelEtape2";if(!hero)return;
+ $("project-title").textContent=banner.title||featured.title;$("project-description").textContent=banner.subtitle||featured.description||"";$("project-dates").textContent=banner.dates||featured.dates||"";
+ const pill=hero.querySelector(".pill"),state=featured.lifecycleStatus||"inProgress";
+ if(pill){pill.textContent=featured.status||"PROJET À LA UNE";pill.classList.remove("status-not-started","status-in-progress","status-completed");pill.classList.add(state==="notStarted"?"status-not-started":state==="completed"?"status-completed":"status-in-progress")}
+ hero.querySelector(".gift-rain")?.remove();
+ if(banner.motion||legacy){const emojis=legacy?["🎁","🎄","🎁","✨","🎁","⭐","🎁"]:(banner.emojis||["🍃","🌱","✨"]).slice(0,16),rain=document.createElement("div");rain.className="gift-rain";rain.setAttribute("aria-hidden","true");emojis.forEach((emoji,i)=>{const s=document.createElement("span");s.textContent=emoji;s.style.setProperty("--gift-delay",(i*.43)+"s");s.style.setProperty("--gift-left",((i*17)%94)+"%");s.style.setProperty("--gift-duration",(5.8+(i%4)*.45)+"s");rain.append(s)});hero.append(rain)}
+ const progress=hero.querySelector(".hero-progress");if(progress)progress.hidden=true;
+ const hasBlock=(featured.blocks||[]).some(x=>["todo","counter","liveCounter"].includes(x.type));
+ if(featured.badge?.enabled&&hasBlock)loadProjectBadge(featured);else if(legacy){if(progress)progress.hidden=false;loadChristmasHarvestTotal()}else if(featured.progressSource==="boitesNoel"){if(progress)progress.hidden=false;loadChristmasProgress()}
+}
+async function loadProjects(){
+ const container=$("project-list");
+ try{
+  let config=null,display={},announcements={};
+  try{const db=await connectFirebase(),values=await Promise.all([get(ref(db,"siteContent/projects")),get(ref(db,"siteContent/homeDisplay")),get(ref(db,"announcements"))]);if(values[0].exists())config=values[0].val();if(values[1].exists())display=values[1].val()||{};if(values[2].exists())announcements=values[2].val()||{}}
+  catch(e){console.warn("Données de l’accueil Firebase indisponibles :",e)}
+  if(!config){const response=await fetch("data/projects.json");if(!response.ok)throw new Error("Catalogue des projets indisponible");config=await response.json()}
+  if(!config||!Array.isArray(config.projects))throw new Error("Format du catalogue invalide");
+  renderProjects(config.projects);
+  const featured=findActiveFeaturedProject(config.projects),latest=Object.values(announcements).filter(x=>x&&typeof x==="object").sort((x,y)=>Number(y.createdAt||0)-Number(x.createdAt||0))[0]||null,mode=display.mode||"banner";
+  if(mode==="important"){showHomeFeature("important");return}
+  if(mode==="messages"){renderMessageFeature(latest);return}
+  if(featured){renderProjectBanner(featured);showHomeFeature("banner");return}
+  if(display.customTitle&&display.customText){
+   const hero=$("home-hero"),pill=hero?.querySelector(".pill");if(pill){pill.textContent="À LA UNE";pill.classList.remove("status-not-started","status-in-progress","status-completed")}
+   if($("project-title"))$("project-title").textContent=display.customTitle;if($("project-description"))$("project-description").textContent=display.customText;if($("project-dates"))$("project-dates").textContent="";
+   const progress=hero?.querySelector(".hero-progress");if(progress)progress.hidden=true;hero?.querySelector(".gift-rain")?.remove();showHomeFeature("banner");return;
   }
+  renderMessageFeature(latest);
+ }catch(error){console.error("Chargement de l’accueil impossible :",error);if(container)container.innerHTML='<p class="empty">Impossible de charger les projets.</p>';showHomeFeature("important")}
 }
 
 
