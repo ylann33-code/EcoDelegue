@@ -73,8 +73,8 @@ function getAdminFeaturedBanner(){
  if(featured&&(featured.lifecycleStatus||"inProgress")==="completed"&&featured.banner?.hideMode==="date"&&featured.banner?.hideDate&&today>=featured.banner.hideDate)featured=null;return featured;
 }
 function syncHomeDisplayFields(){
- const mode=$("home-display-mode").value;$("home-custom-banner-fields").hidden=mode!=="banner";
- $("home-display-explanation").textContent=mode==="banner"?"Si aucun projet n’a de bannière active, la bannière personnalisée s’affichera si son titre et son texte sont remplis. Sinon, la dernière annonce prendra le relais ; s’il n’y en a aucune, les Infos importantes s’afficheront.":mode==="messages"?"La dernière annonce publiée sera affichée. S’il n’y a aucune annonce, les Infos importantes prendront le relais.":"Les Infos importantes seront affichées en grand en haut du tableau de bord.";
+ const mode=$("home-display-mode").value,needsCustom=mode==="banner"&&!getAdminFeaturedBanner();$("home-custom-banner-fields").hidden=mode!=="banner";$("home-custom-title").required=needsCustom;$("home-custom-text").required=needsCustom;
+ $("home-display-explanation").textContent=mode==="banner"?(needsCustom?"Aucun projet n’a actuellement de bannière active : renseigne obligatoirement un titre et un texte pour créer la bannière personnalisée.":"Une bannière de projet est active. Si elle disparaît, la dernière annonce prendra le relais ; s’il n’y en a aucune, les Infos importantes s’afficheront.") :mode==="messages"?"La dernière annonce publiée sera affichée. S’il n’y a aucune annonce, les Infos importantes prendront le relais.":"Les Infos importantes seront affichées en grand en haut du tableau de bord.";
 }
 function renderHomeDisplayStatus(){
  const box=$("home-display-status");if(!box)return;const featured=getAdminFeaturedBanner(),latest=latestAnnouncements[0]||null,mode=homeDisplayConfig.mode||"banner";
