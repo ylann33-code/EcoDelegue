@@ -95,7 +95,15 @@ async function loadProjects() {
     const today = localDateKey();
     const visibleProjects = config.projects.filter(project => !project.visibleFrom || project.visibleFrom <= today);
     renderProjects(config.projects);
-    const featured = [...visibleProjects].sort((a,b) => (b.visibleFrom || "").localeCompare(a.visibleFrom || ""))[0];
+    const hasBanner = project => { const b=project.banner||{}; return b.enabled===true || (b.enabled!==false && project.progressSource==="boitesNoelEtape2"); };
+    const bannerCandidates = visibleProjects.map((project,index)=>({project,index})).filter(item=>hasBanner(item.project)).filter(item=>{
+      const p=item.project,b=p.banner||{},state=p.lifecycleStatus||"inProgress";
+      if(state!=="completed")return true;
+      if(b.hideMode==="date" && b.hideDate && today>=b.hideDate)return false;
+      if(b.hideMode==="nextProject" && visibleProjects.some((other,i)=>i>item.index && hasBanner(other)))return false;
+      return true;
+    });
+    const featured = bannerCandidates.sort((a,b)=>(b.project.visibleFrom||"").localeCompare(a.project.visibleFrom||"") || b.index-a.index)[0]?.project || null;
     if (featured) {
       const hero=document.querySelector(".hero"),banner=featured.banner||{};
       const legacyStep2=featured.progressSource==="boitesNoelEtape2";
@@ -105,7 +113,7 @@ async function loadProjects() {
         if($("project-title"))$("project-title").textContent=banner.title||featured.title;
         if($("project-description"))$("project-description").textContent=banner.subtitle||featured.description||"";
         if($("project-dates"))$("project-dates").textContent=banner.dates||featured.dates||"";
-        const pill=document.querySelector(".hero .pill");if(pill)pill.textContent=featured.status||"PROJET À LA UNE";
+        const pill=document.querySelector(".hero .pill");if(pill){pill.textContent=featured.status||"PROJET À LA UNE";pill.classList.remove("status-not-started","status-in-progress","status-completed");const state=featured.lifecycleStatus||"inProgress";pill.classList.add(state==="notStarted"?"status-not-started":state==="completed"?"status-completed":"status-in-progress");}
         const oldRain=hero?.querySelector(".gift-rain");if(oldRain)oldRain.remove();
         if(banner.motion||legacyStep2){
           const emojis=legacyStep2?["🎁","🎄","🎁","✨","🎁","⭐","🎁"]:(banner.emojis||["🍃","🌱","✨"]).slice(0,16);
@@ -119,7 +127,6 @@ async function loadProjects() {
       }
     } else {
       const hero=document.querySelector(".hero");if(hero)hero.hidden=true;
-      if(container)container.innerHTML='<p class="empty">Aucun projet à afficher.</p>';
     }
   } catch (error) {
     console.error("Chargement des projets impossible :", error);
