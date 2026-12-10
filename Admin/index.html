@@ -21,7 +21,7 @@
     <section id="workspace" hidden>
       <div class="welcome"><div><p class="eyebrow">TABLEAU DE BORD</p><h1>Centre d’administration</h1><p class="muted">Gère les annonces, les documents et construis les pages de tes projets.</p></div><button class="quiet" id="logout" type="button">Déconnexion</button></div>
       <nav class="tabs" aria-label="Sections d'administration">
-        <button class="tab active" data-tab="announcements">Annonces</button><button class="tab" data-tab="documents">Documents</button><button class="tab" data-tab="projects">Projets</button><button class="tab" data-tab="other-info">Autres infos</button><button class="tab" data-tab="welcome">Infos importantes</button>
+        <button class="tab active" data-tab="announcements">Annonces</button><button class="tab" data-tab="documents">Documents</button><button class="tab" data-tab="projects">Projets</button><button class="tab" data-tab="other-info">Autres infos</button><button class="tab" data-tab="welcome">Infos importantes</button><button class="tab" data-tab="eco-delegues">Éco-délégués</button>
       </nav>
       <section class="panel" id="panel-announcements">
         <div class="panel-heading"><div><p class="eyebrow">COMMUNICATION</p><h2>Publier une annonce</h2><p class="muted">Aucun code de publication supplémentaire n’est nécessaire.</p></div></div>
@@ -42,9 +42,9 @@
             <button type="button" draggable="true" data-info-tool="link">＋ Lien</button>
             <button type="button" draggable="true" data-info-tool="button">＋ Bouton</button>
             <button type="button" draggable="true" data-info-tool="image">＋ Image</button>
-            <button type="button" draggable="true" data-info-tool="divider">＋ Séparateur</button>
+            <button type="button" draggable="true" data-info-tool="divider">＋ Séparateur</button><button type="button" draggable="true" data-info-tool="customHtml">＋ Zone HTML personnalisée</button>
           </aside>
-          <div class="info-builder-main"><h3>Contenu de la section</h3><p class="muted">Clique sur un bloc pour le modifier. Fais glisser les blocs pour changer leur ordre.</p><div id="other-info-block-list" class="info-block-list"></div></div>
+          <div class="info-builder-main"><h3>Aperçu réel de la colonne</h3><p class="muted">Le rendu reprend les styles de la page d’accueil.</p><div class="other-info-preview-card"><div class="card-heading"><span class="round-icon">✦</span><h2>Autres infos</h2></div><div id="other-info-preview" class="right-content"></div></div><h3 class="info-list-title">Organisation des éléments</h3><div id="other-info-block-list" class="info-block-list"></div></div>
           <aside class="info-inspector"><h3>Personnalisation</h3><div id="other-info-inspector"><p class="empty">Sélectionne un élément à modifier.</p></div></aside>
         </div>
         <div class="form-actions"><button class="primary" id="save-other-info" type="button">Enregistrer les autres infos</button><p id="other-info-status" class="status" role="status"></p></div>
@@ -153,6 +153,9 @@
         </section>
         <p id="project-status-message" class="status" role="status"></p>
       </section>
+<section class="panel" id="panel-eco-delegues" hidden><div class="panel-heading"><div><p class="eyebrow">ANNUAIRE DU COLLÈGE</p><h2>Éco-délégués</h2><p class="muted">Seuls le prénom et les initiales seront visibles publiquement.</p></div></div>
+<form id="eco-form" class="form-grid"><label>Prénom<input id="eco-first-name" maxlength="60" required></label><label>Nom(s) de famille<input id="eco-last-name" maxlength="100" required></label><label>Classe<select id="eco-class" required></select></label><label class="wide">Note facultative<input id="eco-note" maxlength="180"></label><div class="wide"><button class="primary" type="submit" id="eco-submit">＋ Ajouter</button> <button class="quiet" type="button" id="eco-cancel" hidden>Annuler</button><span id="eco-status" class="status"></span></div></form>
+<h3>Éco-délégués enregistrés <small id="eco-count"></small></h3><div id="eco-delegues-list" class="items-list"></div><p class="muted">Les noms complets ne sont pas conservés : seules les initiales sont enregistrées.</p></section>
       <footer>Éco-délégués · Collège Olympe de Gouges · Administration</footer>
     </section>
   </main>
