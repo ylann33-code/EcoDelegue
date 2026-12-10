@@ -278,7 +278,7 @@ async function loadUsefulLinks() {
         container.append(a);
       }else if(block.type==="image"&&/^https?:\/\//i.test(block.src||"")){
         const img=document.createElement("img");img.src=block.src;img.alt=block.alt||block.title||"";img.loading="lazy";img.className="other-info-image";container.append(img)
-      }else if(block.type==="divider"){const hr=document.createElement("hr");container.append(hr)}
+      }else if(block.type==="divider"){const hr=document.createElement("hr");container.append(hr)}else if(block.type==="customHtml"&&typeof block.html==="string"){const frame=document.createElement("iframe");frame.className="other-info-html-frame";frame.title="Contenu HTML personnalisé";frame.setAttribute("sandbox","");frame.style.width=block.width||"100%";frame.style.height=Math.max(80,Math.min(900,Number(block.height)||220))+"px";frame.srcdoc="<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><style>body{font:14px Arial,sans-serif;margin:8px;color:#173b2c}img,video,iframe{max-width:100%}*{box-sizing:border-box}</style>"+block.html+"</html>";container.append(frame)}
     });
     return;
   }
