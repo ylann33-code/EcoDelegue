@@ -97,3 +97,11 @@
 /* Les deux cartes de la rangée basse remplissent la hauteur de la colonne centrale. */
 .middle-column{display:grid;grid-template-rows:minmax(0,1fr);min-height:0}
 .lower-grid{height:100%;min-height:0}
+
+
+/* Position de l’encart Infos importantes selon le mode de la page d’accueil */
+.middle-column{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-height:0}
+.middle-column>.home-feature-notice{width:100%;min-width:0}
+.dashboard-grid.home-important-mode .middle-column{grid-template-rows:minmax(0,1fr)}
+.dashboard-grid.home-important-mode .lower-grid{height:100%;min-height:0}
+@media(max-width:760px){.middle-column{grid-template-rows:auto auto}.dashboard-grid.home-important-mode .middle-column{grid-template-rows:minmax(0,1fr)}}
