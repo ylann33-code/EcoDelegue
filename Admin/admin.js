@@ -87,12 +87,13 @@ function renderOtherInfoInspector(){
  if(["heading","notice","link","image"].includes(b.type))html+=input("Titre","title",b.title);
  if(["heading","text","notice"].includes(b.type))html+='<label>Texte / description<textarea data-info-prop="text" rows="4">'+escapeHtml(b.text||"")+'</textarea></label>';
  if(["link","button"].includes(b.type))html+=input(b.type==="button"?"Texte du bouton":"Texte du lien",b.type==="button"?"label":"title",b.type==="button"?b.label:b.title)+input("Adresse (https://…)","url",b.url);
+ if(b.type==="button")html+='<label class="check"><input type="checkbox" data-info-prop="openInNewTab" '+(b.openInNewTab!==false?"checked":"")+ '> Ouvrir le lien dans un nouvel onglet</label>';
  if(b.type==="image")html+=input("Adresse de l’image","src",b.src)+input("Texte alternatif","alt",b.alt);
  if(b.type==="divider")html='<p class="muted">Séparateur visuel entre deux informations.</p>';
  if(b.type==="customHtml")html+='<label>Code HTML<textarea data-info-prop="html" rows="9">'+escapeHtml(b.html||"")+'</textarea></label><label>Largeur<select data-info-prop="width"><option value="100%">100 %</option><option value="80%">80 %</option><option value="60%">60 %</option></select></label><label>Hauteur (pixels)<input type="number" min="80" max="900" data-info-prop="height" value="'+escapeHtml(b.height||220)+'"></label>';
  html+='<button type="button" class="danger" id="remove-info-block">Supprimer cet élément</button>';
  box.innerHTML=html;
- box.querySelectorAll("[data-info-prop]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.infoProp]=el.dataset.infoProp==="height"?Number(el.value):el.value;renderOtherInfoPreview();const chip=$("other-info-block-list").querySelector('[data-info-index="'+selectedOtherInfo+'"] small');if(chip)chip.textContent=(b.title||b.text||b.label||b.url||"Bloc sans titre").slice(0,65)}));
+ box.querySelectorAll("[data-info-prop]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.infoProp]=el.type==="checkbox"?el.checked:(el.dataset.infoProp==="height"?Number(el.value):el.value);renderOtherInfoPreview();const chip=$("other-info-block-list").querySelector('[data-info-index="'+selectedOtherInfo+'"] small');if(chip)chip.textContent=(b.title||b.text||b.label||b.url||"Bloc sans titre").slice(0,65)}));
  $("remove-info-block").addEventListener("click",()=>{otherInfoBlocks.splice(selectedOtherInfo,1);selectedOtherInfo=Math.min(selectedOtherInfo,otherInfoBlocks.length-1);renderOtherInfo()});
 }
 document.querySelectorAll("[data-info-tool]").forEach(btn=>{
@@ -108,7 +109,7 @@ function renderOtherInfoPreview(){
  if(block.type==="heading"){node=document.createElement("h3");node.textContent=block.title||"Titre"}
  else if(block.type==="text"){node=document.createElement("p");node.textContent=block.text||""}
  else if(block.type==="notice"){node=document.createElement("div");node.className="other-info-notice";const strong=document.createElement("strong"),p=document.createElement("p");strong.textContent=block.title||"Information";p.textContent=block.text||"";node.append(strong,p)}
- else if(block.type==="link"||block.type==="button"){node=document.createElement("a");node.href=String(block.url||"").startsWith("http")?block.url:"#";node.textContent=block.type==="button"?(block.label||"En savoir plus"):(block.title||"Lien");node.className=block.type==="button"?"soft-button full-button":"other-info-link"}
+ else if(block.type==="link"||block.type==="button"){node=document.createElement("a");node.href=String(block.url||"").startsWith("http")?block.url:"#";node.textContent=block.type==="button"?(block.label||"En savoir plus"):(block.title||"Lien");node.className=block.type==="button"?"soft-button full-button":"other-info-link";if(block.type==="button"&&block.openInNewTab!==false){node.target="_blank";node.rel="noopener noreferrer"}}
  else if(block.type==="image"){node=document.createElement("img");node.src=block.src||"";node.alt=block.alt||"";node.className="other-info-image"}
  else if(block.type==="divider"){node=document.createElement("hr")}
  else if(block.type==="customHtml"){node=document.createElement("iframe");node.title="Aperçu HTML";node.setAttribute("sandbox","");node.style.width=block.width||"100%";node.style.height=Math.max(80,Math.min(900,Number(block.height)||220))+"px";node.srcdoc="<!doctype html><html><meta charset=utf-8><style>body{font:14px Arial;margin:8px;color:#173b2c}img{max-width:100%}*{box-sizing:border-box}</style>"+(block.html||"")+"</html>"}
