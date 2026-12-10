@@ -99,3 +99,14 @@
 .completed-banner-settings[hidden],#banner-hide-date-wrap[hidden]{display:none!important}
 
 .preview-status--notStarted{background:#d94b4b!important;color:#fff!important;opacity:1!important;border-radius:20px;padding:5px 9px}.preview-status--inProgress{background:#65b92d!important;color:#fff!important;opacity:1!important;border-radius:20px;padding:5px 9px}.preview-status--completed{background:#3988d8!important;color:#fff!important;opacity:1!important;border-radius:20px;padding:5px 9px}
+
+
+/* Réglages de l’encart principal de la page d’accueil */
+.home-display-status{padding:18px 20px;border:1px solid #d9e8dc;border-radius:14px;background:#f2f8f3;line-height:1.7;font-size:14px;margin-bottom:20px}
+.home-display-status hr{border:0;border-top:1px solid #d9e8dc;margin:13px 0}
+.home-display-explanation{padding:12px 14px;border-radius:10px;background:#f1f6f2;color:#53675a;font-size:13px;line-height:1.55}
+.home-display-custom{padding:17px;border:1px dashed #bfd2c4;border-radius:12px;display:grid;gap:12px}
+.home-display-custom>strong{font:700 15px Manrope;color:#174b32}
+.home-display-custom p{margin:0}
+.home-display-custom label{display:grid;gap:7px}
+#home-custom-banner-fields[hidden]{display:none!important}
