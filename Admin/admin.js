@@ -89,9 +89,10 @@ function renderOtherInfoInspector(){
  if(["link","button"].includes(b.type))html+=input(b.type==="button"?"Texte du bouton":"Texte du lien",b.type==="button"?"label":"title",b.type==="button"?b.label:b.title)+input("Adresse (https://…)","url",b.url);
  if(b.type==="image")html+=input("Adresse de l’image","src",b.src)+input("Texte alternatif","alt",b.alt);
  if(b.type==="divider")html='<p class="muted">Séparateur visuel entre deux informations.</p>';
+ if(b.type==="customHtml")html+='<label>Code HTML<textarea data-info-prop="html" rows="9">'+escapeHtml(b.html||"")+'</textarea></label><label>Largeur<select data-info-prop="width"><option value="100%">100 %</option><option value="80%">80 %</option><option value="60%">60 %</option></select></label><label>Hauteur (pixels)<input type="number" min="80" max="900" data-info-prop="height" value="'+escapeHtml(b.height||220)+'"></label>';
  html+='<button type="button" class="danger" id="remove-info-block">Supprimer cet élément</button>';
  box.innerHTML=html;
- box.querySelectorAll("[data-info-prop]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.infoProp]=el.value;const chip=$("other-info-block-list").querySelector('[data-info-index="'+selectedOtherInfo+'"] small');if(chip)chip.textContent=(b.title||b.text||b.label||b.url||"Bloc sans titre").slice(0,65)}));
+ box.querySelectorAll("[data-info-prop]").forEach(el=>el.addEventListener("input",()=>{b[el.dataset.infoProp]=el.dataset.infoProp==="height"?Number(el.value):el.value;renderOtherInfoPreview();const chip=$("other-info-block-list").querySelector('[data-info-index="'+selectedOtherInfo+'"] small');if(chip)chip.textContent=(b.title||b.text||b.label||b.url||"Bloc sans titre").slice(0,65)}));
  $("remove-info-block").addEventListener("click",()=>{otherInfoBlocks.splice(selectedOtherInfo,1);selectedOtherInfo=Math.min(selectedOtherInfo,otherInfoBlocks.length-1);renderOtherInfo()});
 }
 document.querySelectorAll("[data-info-tool]").forEach(btn=>{
