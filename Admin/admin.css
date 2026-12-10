@@ -97,3 +97,5 @@
 .completed-banner-settings{display:grid;gap:10px;padding:13px;margin-top:12px;border:1px solid #dce7df;border-radius:11px;background:#f7fbf7}.completed-banner-settings>strong{font:800 12px Manrope;color:#145333}.completed-banner-settings .inspector-note{margin:0}
 
 .completed-banner-settings[hidden],#banner-hide-date-wrap[hidden]{display:none!important}
+
+.preview-status--notStarted{background:#d94b4b!important;color:#fff!important;opacity:1!important;border-radius:20px;padding:5px 9px}.preview-status--inProgress{background:#65b92d!important;color:#fff!important;opacity:1!important;border-radius:20px;padding:5px 9px}.preview-status--completed{background:#3988d8!important;color:#fff!important;opacity:1!important;border-radius:20px;padding:5px 9px}
